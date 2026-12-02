@@ -1,0 +1,101 @@
+.card {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  overflow: hidden;
+  text-align: center;
+  border: 0.25rem solid $color-card-border;
+  border-radius: 0;
+  background-color: $color-card-coordinate;
+  box-shadow: inset 0 0 0 1px rgba($color-card-ink, 0.1);
+
+  --word-render-scale: 1;
+}
+
+.column {
+  // Conserva el alto de la tarjeta original: borde y padding reales
+  // (también bajo zoom) más un rótulo normal de una sola línea.
+  min-height: var(--axis-word-card-min-height);
+  padding: var(--axis-word-card-padding-block)
+    var(--axis-word-card-padding-inline);
+
+  &::before {
+    content: '';
+    display: block;
+    width: 0;
+    height: calc(var(--axis-word-font-size) + 2 * var(--axis-word-padding-block));
+  }
+}
+
+.row {
+  display: block;
+  min-height: 0;
+  --word-render-scale: 2;
+}
+
+.fitArea {
+  position: absolute;
+  inset: var(--axis-word-card-padding-block)
+    var(--axis-word-card-padding-inline);
+}
+
+.row .fitArea {
+  inset: 0;
+}
+
+.label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  display: inline-grid;
+  place-items: center;
+  width: max-content;
+  padding: calc(var(--axis-word-padding-block) * var(--word-render-scale))
+    calc(var(--axis-word-padding-inline) * var(--word-render-scale));
+  color: $color-card-ink;
+  font-family: $font-family-game;
+  font-size: calc(var(--axis-word-font-size) * var(--word-render-scale));
+  font-style: normal;
+  font-weight: $font-weight-regular;
+  font-synthesis: none;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+  isolation: isolate;
+  transform: translate(-50%, -50%);
+  transform-origin: center;
+
+  &::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    content: '';
+    background-color: #fff;
+    clip-path: polygon(3% 8%, 97% 0, 100% 88%, 94% 100%, 5% 94%, 0 12%);
+  }
+}
+
+.row .label {
+  // Conserva el render al doble de tamaño y la rotación original.
+  transform: translate(-50%, -50%) rotate(-90deg) scale(0.5);
+}
+
+.text {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.label[data-layout='wrapped'] .text > span {
+  display: block;
+}
+
+.label[data-layout='wrapped'] .text {
+  white-space: normal;
+  line-height: 0.9;
+}

@@ -21,6 +21,7 @@ import ConfirmModal, {
   CONFIRM_MODAL_TONES,
 } from '@/components/ConfirmModal';
 import CoordinateCard from '@/components/CoordinateCard';
+import CopyTableCodeButton from '@/components/CopyTableCodeButton';
 import FailedCoordinatesPanel from '@/components/FailedCoordinatesPanel';
 import GameBoard from '@/components/GameBoard';
 import PlayerCoordinateCard from '@/components/PlayerCoordinateCard';
@@ -1285,15 +1286,16 @@ const handleConfirmFinish =
                 )}
               </p>
 
-              <h1
-                className={
-                  styles.code
-                }
-              >
-                {
-                  normalizedTableCode
-                }
-              </h1>
+              <div className={styles.codeRow}>
+                <h1 className={styles.code}>
+                  {normalizedTableCode}
+                </h1>
+
+                <CopyTableCodeButton
+                  key={normalizedTableCode}
+                  tableCode={normalizedTableCode}
+                />
+              </div>
             </div>
 
             <div
@@ -1352,11 +1354,11 @@ const handleConfirmFinish =
                     }
                   >
                     <CoordinateCard
+                      key={`${normalizedTableCode}:${user.uid}:${participant.currentCoordinate ?? ''}`}
                       coordinate={
                         participant
                           .currentCoordinate
                       }
-                      ariaLive="polite"
                     />
                   </div>
                 </div>
@@ -1464,6 +1466,7 @@ const handleConfirmFinish =
               )}
 
               <FailedCoordinatesPanel
+                key={`${normalizedTableCode}:${user.uid}:${table.status}:${participant.currentCoordinate ?? ''}:${failedCoordinates.length}`}
                 failedCoordinates={
                   failedCoordinates
                 }

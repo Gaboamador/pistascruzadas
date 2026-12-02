@@ -29,6 +29,14 @@
   .board {
     --grid-size: 4;
     --board-scale: 1;
+
+    // Valores compartidos con AxisWordCard, en unidades sin zoom.
+    --axis-word-font-size: #{$font-size-sm};
+    --axis-word-padding-inline: #{$space-sm};
+    --axis-word-padding-block: #{$space-2xs};
+    --axis-word-card-padding-inline: #{$space-sm};
+    --axis-word-card-padding-block: #{$space-xs};
+    --axis-word-card-min-height: 2rem;
     --board-coordinate-size: #{$coordinate-card-size-desktop};
     --board-row-label-width: var(--board-coordinate-size);
     --board-row-word-width: clamp(2.15rem, 3.8vw, 2.75rem);
@@ -107,8 +115,7 @@
   overflow: hidden;
 }
 
-  .axisLabelCard,
-  .axisWordCard {
+  .axisLabelCard {
     position: relative;
 
     display: grid;
@@ -344,32 +351,6 @@ aspect-ratio:
       );
   }
 
-  .axisWordCard {
-    z-index: 1;
-
-    min-height:
-      2rem;
-
-    padding:
-      $space-xs
-      $space-sm;
-
-    overflow: hidden;
-
-    background-color:
-      $color-card-coordinate;
-
-    box-shadow:
-      inset
-      0
-      0
-      0
-      1px
-      rgba(
-        $color-card-ink,
-        0.1
-      );
-  }
 
 .axisLabel {
   /*
@@ -469,202 +450,6 @@ aspect-ratio:
   }
 }
 
-  /*
-   * Pieza blanca que contiene la palabra.
-   */
-  .axisWord {
-    position: relative;
-    z-index: 1;
-
-    display: inline-grid;
-    place-items: center;
-
-    min-width: 0;
-
-    padding:
-      $space-2xs
-      $space-sm;
-
-    color:
-      $color-card-ink;
-
-    font-family:
-      $font-family-game;
-
-    font-size:
-      $font-size-sm;
-
-    font-style: normal;
-
-    font-weight:
-      $font-weight-regular;
-
-    line-height: 1;
-
-    letter-spacing: 0;
-
-    text-transform:
-      uppercase;
-
-    white-space:
-      nowrap;
-
-    overflow-wrap:
-      normal;
-
-    word-break:
-      normal;
-
-    font-synthesis:
-      none;
-
-    isolation:
-      isolate;
-
-    &::before {
-      position: absolute;
-      z-index: -1;
-
-      inset: 0;
-
-      content: "";
-
-      background-color:
-        #fff;
-
-      clip-path:
-        polygon(
-          3% 8%,
-          97% 0,
-          100% 88%,
-          94% 100%,
-          5% 94%,
-          0 12%
-        );
-    }
-  }
-
-  /*
-   * Este elemento sólo contiene el texto.
-   */
-  .axisWordText {
-    display:
-      inline-block;
-
-    color:
-      inherit;
-
-    font:
-      inherit;
-
-    line-height:
-      inherit;
-
-    letter-spacing:
-      inherit;
-
-    text-transform:
-      inherit;
-
-    white-space:
-      nowrap;
-  }
-
-  /*
-   * Las palabras de fila permanecen rotadas
-   * en todos los tamaños de pantalla.
-   *
-   * El contenido absoluto no participa del
-   * cálculo de altura del grid.
-   */
-  .rowHeader
-  .axisWordCard {
-    position: relative;
-
-    display: block;
-
-    min-width: 0;
-    min-height: 0;
-
-    padding: 0;
-
-    overflow: hidden;
-  }
-
-  /*
-   * La palabra se rasteriza al doble de tamaño
-   * y luego se reduce para conservar definición.
-   */
-  .rowHeader
-  .axisWord {
-    position: absolute;
-
-    top: 50%;
-    left: 50%;
-
-    display:
-      inline-grid;
-
-    width:
-      max-content;
-
-    min-width:
-      max-content;
-
-    max-width:
-      none;
-
-    height:
-      auto;
-
-    padding:
-      calc(
-        #{$space-2xs}
-        * 2
-      )
-      calc(
-        #{$space-sm}
-        * 2
-      );
-
-    overflow:
-      visible;
-
-    font-size:
-      calc(
-        #{$font-size-sm}
-        * 2
-      );
-
-    line-height: 1;
-
-    white-space:
-      nowrap;
-
-    transform:
-      translate(
-        -50%,
-        -50%
-      )
-      rotate(-90deg)
-      scale(0.5);
-
-    transform-origin:
-      center
-      center;
-  }
-
-  .rowHeader
-  .axisWordText {
-    display: block;
-
-    width:
-      max-content;
-
-    white-space:
-      nowrap;
-  }
-
   .boardRow {
     display:
       contents;
@@ -696,6 +481,13 @@ aspect-ratio:
     .board {
       --board-coordinate-size: 4rem;
       gap: $space-2xs;
+
+      --axis-word-font-size: #{$font-size-xs};
+      --axis-word-padding-inline: #{$space-xs};
+      --axis-word-padding-block: #{$space-3xs};
+      --axis-word-card-padding-inline: #{$space-xs};
+      --axis-word-card-padding-block: #{$space-2xs};
+      --axis-word-card-min-height: 0px;
     }
 
     .coordinateCell {
@@ -713,22 +505,6 @@ aspect-ratio:
 
     .axisLabel {
       font-size: 2.9rem;
-    }
-
-    .axisWordCard {
-      min-height: 0;
-      padding: $space-2xs $space-xs;
-    }
-
-    .axisWord {
-      padding: $space-3xs $space-xs;
-      font-size: $font-size-xs;
-      line-height: 1;
-    }
-
-    .rowHeader .axisWord {
-      padding: calc(#{$space-3xs} * 2) calc(#{$space-xs} * 2);
-      font-size: calc(#{$font-size-xs} * 2);
     }
 
     /*
@@ -776,6 +552,13 @@ aspect-ratio:
     .board {
       --board-coordinate-size: #{$coordinate-card-size-mobile};
       gap: $space-2xs;
+
+      --axis-word-font-size: #{$font-size-xs};
+      --axis-word-padding-inline: #{$space-2xs};
+      --axis-word-padding-block: #{$space-3xs};
+      --axis-word-card-padding-inline: #{$space-2xs};
+      --axis-word-card-padding-block: #{$space-2xs};
+      --axis-word-card-min-height: 0px;
     }
 
     .corner,
@@ -794,23 +577,6 @@ aspect-ratio:
 
     .axisLabel {
       font-size: 2.5rem;
-    }
-
-    .axisWordCard {
-      min-height: 0;
-      padding: $space-2xs;
-      overflow: hidden;
-    }
-
-    .axisWord {
-      padding: $space-3xs $space-2xs;
-      font-size: $font-size-xs;
-      line-height: 1;
-    }
-
-    .rowHeader .axisWord {
-      padding: calc(#{$space-3xs} * 2) calc(#{$space-2xs} * 2);
-      font-size: calc(#{$font-size-xs} * 2);
     }
 
     /*

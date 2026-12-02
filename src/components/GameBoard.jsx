@@ -1,3 +1,4 @@
+import AxisWordCard from '@/components/AxisWordCard';
 import CoordinateCardBack from '@/components/CoordinateCardBack';
 import styles from '@/components/GameBoard.module.scss';
 
@@ -128,25 +129,10 @@ function GameBoard({
                     </span>
                   </div>
 
-                  <div
-                    className={
-                      styles.axisWordCard
-                    }
-                  >
-                    <strong
-                      className={
-                        styles.axisWord
-                      }
-                    >
-                      <span
-                        className={
-                          styles.axisWordText
-                        }
-                      >
-                        {word}
-                      </span>
-                    </strong>
-                  </div>
+                  <AxisWordCard
+                    word={word}
+                    axis="column"
+                  />
                 </div>
               );
             },
@@ -183,30 +169,10 @@ function GameBoard({
                       </span>
                     </div>
 
-                    <div
-                      className={
-                        styles.axisWordCard
-                      }
-                    >
-                      <strong
-                        className={
-                          styles.axisWord
-                        }
-                      >
-                        <span
-                          className={
-                            styles.axisWordText
-                          }
-                        >
-                          {
-                            gameBoard
-                              .rowWords[
-                                rowIndex
-                              ]
-                          }
-                        </span>
-                      </strong>
-                    </div>
+                    <AxisWordCard
+                      word={gameBoard.rowWords[rowIndex]}
+                      axis="row"
+                    />
                   </div>
 
                   {axisIndexes.map(

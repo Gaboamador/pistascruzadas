@@ -1,3 +1,5 @@
+@use "../styles/patterns/coordinate-card-sizing" as *;
+
 .card {
   --player-coordinate-card-size:
     8rem;
@@ -613,8 +615,8 @@
 ) {
 
   .card {
-    grid-template-columns:
-      1fr;
+    // Reservar el ancho de la carta flotante para que no tape la ayuda.
+    --player-coordinate-card-size: #{$coordinate-card-size-mobile};
   }
 
   .content {

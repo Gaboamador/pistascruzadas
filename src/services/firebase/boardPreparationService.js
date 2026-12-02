@@ -7,7 +7,10 @@ import {
 
 import { TABLE_STATUS } from '@/constants/table';
 import { db } from '@/services/firebase/firebase';
-import { generateBoardWords } from '@/utils/words';
+import {
+  generateBoardWords,
+  isValidBoardWords,
+} from '@/utils/words';
 
 /*
  * React StrictMode puede montar, desmontar y volver a montar
@@ -49,16 +52,7 @@ function isValidBoardPreparation(
   return Boolean(
     boardData
       && boardData.gridSize === gridSize
-      && Array.isArray(
-        boardData.columnWords,
-      )
-      && Array.isArray(
-        boardData.rowWords,
-      )
-      && boardData.columnWords.length
-        === gridSize
-      && boardData.rowWords.length
-        === gridSize,
+      && isValidBoardWords(boardData, gridSize),
   );
 }
 
@@ -234,6 +228,12 @@ async function saveBoardPreparation({
   gridSize,
   boardWords,
 }) {
+  if (!isValidBoardWords(boardWords, gridSize)) {
+    throw new Error(
+      'El tablero debe contener palabras oficiales de tarjetas distintas.',
+    );
+  }
+
   const tableReference = doc(
     db,
     'tables',

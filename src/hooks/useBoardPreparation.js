@@ -149,19 +149,19 @@ function useBoardPreparation({
       const previousBoardWords =
         boardWords;
 
-      const nextBoardWords =
-        createNextBoardWords(
-          previousBoardWords,
-        );
-
-      setBoardWords(
-        nextBoardWords,
-      );
-
       setIsSaving(true);
       setError(null);
 
       try {
+        const nextBoardWords =
+          createNextBoardWords(
+            previousBoardWords,
+          );
+
+        setBoardWords(
+          nextBoardWords,
+        );
+
         await saveBoardPreparation({
           tableCode,
           uid,

@@ -36,3 +36,28 @@
     $radius-md;
 }
 }
+
+/* Sólo la carta es interactiva dentro de su contenedor flotante. */
+.revealButton {
+  display: grid;
+  padding: 0;
+  border: 0;
+  border-radius: $radius-lg;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+
+  > * {
+    pointer-events: none;
+  }
+
+  &:focus-visible {
+    outline: 3px solid $color-accent-primary;
+    outline-offset: 3px;
+  }
+}

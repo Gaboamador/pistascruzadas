@@ -119,6 +119,14 @@
     0.12em;
 }
 
+.codeRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: $space-sm;
+  row-gap: 0;
+}
+
 .sectionTitle {
   margin: 0;
 

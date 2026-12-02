@@ -6,9 +6,11 @@ import {
   useParams,
 } from 'react-router';
 
+import AxisWordCard from '@/components/AxisWordCard';
 import ConfirmModal, {
   CONFIRM_MODAL_TONES,
 } from '@/components/ConfirmModal';
+import CopyTableCodeButton from '@/components/CopyTableCodeButton';
 import {
   GRID_SIZE_OPTIONS,
   PARTICIPANT_ROLE,
@@ -504,9 +506,16 @@ function BoardPreparation({
                 Preparación de la mesa
               </p>
 
-              <h1 className={styles.code}>
-                {tableCode}
-              </h1>
+              <div className={styles.codeRow}>
+                <h1 className={styles.code}>
+                  {tableCode}
+                </h1>
+
+                <CopyTableCodeButton
+                  key={tableCode}
+                  tableCode={tableCode}
+                />
+              </div>
             </div>
 
             <Link
@@ -788,17 +797,10 @@ function BoardPreparation({
                             </span>
                           </div>
 
-                          <div
-                            className={
-                              styles.axisWordCard
-                            }
-                          >
-                            <strong className={styles.axisWord}>
-                              <span className={styles.axisWordText}>
-                                {word}
-                              </span>
-                            </strong>
-                          </div>
+                          <AxisWordCard
+                            word={word}
+                            axis="column"
+                          />
 
                           <button
                             type="button"
@@ -859,17 +861,10 @@ function BoardPreparation({
                               </span>
                             </div>
 
-                            <div
-                              className={
-                                styles.axisWordCard
-                              }
-                            >
-                              <strong className={styles.axisWord}>
-                                <span className={styles.axisWordText}>
-                                  {boardWords.rowWords[rowIndex]}
-                                </span>
-                              </strong>
-                            </div>
+                            <AxisWordCard
+                              word={boardWords.rowWords[rowIndex]}
+                              axis="row"
+                            />
 
                             <button
                               type="button"

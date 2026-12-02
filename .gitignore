@@ -33,10 +33,4 @@ dist/
 
 public/version.json
 
-# Script local para exportar/copiar el proyecto
-_copiarProyectoReact.bat
-_copiarArchivosScss.bat
-
-# Dumps del proyecto con fecha y hora en el nombre
-exportacion_codigo_*.txt
-exportacion_scss_*.txt
+pistascruzadas.zip

@@ -7,18 +7,23 @@ const TITLE_LINES = [
 
 function CoordinateCardBack({
   coordinate,
+  as: Element = 'div',
 }) {
   return (
-    <div
+    <Element
       className={styles.card}
-      aria-label={`${coordinate}, coordenada pendiente`}
+      aria-label={
+        coordinate
+          ? `${coordinate}, coordenada pendiente`
+          : 'Coordenada oculta'
+      }
     >
-      <div
+      <Element
         className={styles.frame}
         aria-hidden="true"
       >
-        <div className={styles.art}>
-          <div className={styles.titleBlock}>
+        <Element className={styles.art}>
+          <Element className={styles.titleBlock}>
             {TITLE_LINES.map(
               (letters, lineIndex) => (
                 <span
@@ -38,10 +43,10 @@ function CoordinateCardBack({
                 </span>
               ),
             )}
-          </div>
-        </div>
-      </div>
-    </div>
+          </Element>
+        </Element>
+      </Element>
+    </Element>
   );
 }
 

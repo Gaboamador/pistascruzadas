@@ -1,3 +1,7 @@
+import { useCallback, useId, useState } from 'react';
+import { FiEye, FiEyeOff } from 'react-icons/fi';
+
+import usePrivacyReset from '@/hooks/usePrivacyReset';
 import styles from '@/components/FailedCoordinatesPanel.module.scss';
 
 function normalizeFailedCoordinate(
@@ -52,6 +56,12 @@ function normalizeFailedCoordinate(
 function FailedCoordinatesPanel({
   failedCoordinates = [],
 }) {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const contentId = useId();
+  const hide = useCallback(() => setIsExpanded(false), []);
+
+  usePrivacyReset(hide);
+
   const normalizedFailedCoordinates =
     failedCoordinates
       .map(
@@ -94,107 +104,126 @@ function FailedCoordinatesPanel({
 
       {hasFailedCoordinates ? (
         <>
-          <p className={styles.description}>
-            Estas cartas ya fueron descartadas.
-          </p>
-
-          <ol
-            className={
-              styles.coordinateList
-            }
+          <button
+            type="button"
+            className={`button button--secondary ${styles.visibilityButton}`}
+            aria-expanded={isExpanded}
+            aria-controls={contentId}
+            onClick={() => setIsExpanded((previous) => !previous)}
           >
-            {normalizedFailedCoordinates.map(
-              (
-                failedCoordinate,
-                index,
-              ) => {
-                const {
-                  coordinate,
-                  clue,
-                } = failedCoordinate;
+            {isExpanded
+              ? <FiEyeOff aria-hidden="true" />
+              : <FiEye aria-hidden="true" />}
+            {isExpanded ? 'Ocultar fallos y pistas' : 'Mostrar fallos y pistas'}
+          </button>
 
-                const coordinateLetter =
-                  coordinate.charAt(0);
+          <div id={contentId} hidden={!isExpanded}>
+            {isExpanded && (
+              <>
+                <p className={styles.description}>
+                  Estas cartas ya fueron descartadas.
+                </p>
 
-                const coordinateNumber =
-                  coordinate.slice(1);
+                <ol
+                  className={
+                    styles.coordinateList
+                  }
+                >
+                  {normalizedFailedCoordinates.map(
+                    (
+                      failedCoordinate,
+                      index,
+                    ) => {
+                      const {
+                        coordinate,
+                        clue,
+                      } = failedCoordinate;
 
-                return (
-                  <li
-                    key={`${coordinate}-${index}`}
-                    className={
-                      styles.coordinateItem
-                    }
-                  >
-                    <span
-                      className={
-                        styles.order
-                      }
-                    >
-                      {index + 1}
-                    </span>
+                      const coordinateLetter =
+                        coordinate.charAt(0);
 
-                    <strong
-                      className={
-                        styles.coordinate
-                      }
-                      aria-label={`Coordenada fallada ${coordinate}`}
-                    >
-                      <span
-                        className={
-                          styles.coordinateLetter
-                        }
-                        aria-hidden="true"
-                      >
-                        {
-                          coordinateLetter
-                        }
-                      </span>
+                      const coordinateNumber =
+                        coordinate.slice(1);
 
-                      <span
-                        className={
-                          styles.coordinateBadge
-                        }
-                        aria-hidden="true"
-                      >
-                        <span
+                      return (
+                        <li
+                          key={`${coordinate}-${index}`}
                           className={
-                            styles.coordinateNumber
+                            styles.coordinateItem
                           }
                         >
-                          {
-                            coordinateNumber
-                          }
-                        </span>
-                      </span>
-                    </strong>
+                          <span
+                            className={
+                              styles.order
+                            }
+                          >
+                            {index + 1}
+                          </span>
 
-                    <div
-                      className={
-                        styles.clueContent
-                      }
-                    >
-                      <span
-                        className={
-                          styles.clueLabel
-                        }
-                      >
-                        Pista
-                      </span>
+                          <strong
+                            className={
+                              styles.coordinate
+                            }
+                            aria-label={`Coordenada fallada ${coordinate}`}
+                          >
+                            <span
+                              className={
+                                styles.coordinateLetter
+                              }
+                              aria-hidden="true"
+                            >
+                              {
+                                coordinateLetter
+                              }
+                            </span>
 
-                      <strong
-                        className={
-                          styles.clue
-                        }
-                      >
-                        {clue || 'Sin pista registrada'}
-                      </strong>
-                    </div>
-                  </li>
-                );
-              },
+                            <span
+                              className={
+                                styles.coordinateBadge
+                              }
+                              aria-hidden="true"
+                            >
+                              <span
+                                className={
+                                  styles.coordinateNumber
+                                }
+                              >
+                                {
+                                  coordinateNumber
+                                }
+                              </span>
+                            </span>
+                          </strong>
+
+                          <div
+                            className={
+                              styles.clueContent
+                            }
+                          >
+                            <span
+                              className={
+                                styles.clueLabel
+                              }
+                            >
+                              Pista
+                            </span>
+
+                            <strong
+                              className={
+                                styles.clue
+                              }
+                            >
+                              {clue || 'Sin pista registrada'}
+                            </strong>
+                          </div>
+                        </li>
+                      );
+                    },
+                  )}
+                </ol>
+              </>
             )}
-          </ol>
+          </div>
         </>
       ) : (
         <p

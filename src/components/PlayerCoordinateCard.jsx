@@ -202,8 +202,8 @@ function PlayerCoordinateCard({
 
   const modalDescription =
     isCorrectResult
-      ? `¿Confirmás que acertaron la coordenada ${currentCoordinate}? Se revelará en el tablero y recibirás otra coordenada si quedan disponibles.`
-      : `¿Confirmás que fallaron la coordenada ${currentCoordinate} con la pista “${normalizedClue}”? Se guardarán juntas y recibirás otra coordenada si quedan disponibles.`;
+      ? '¿Confirmás que acertaron tu coordenada actual? Se revelará en el tablero y recibirás otra coordenada si quedan disponibles.'
+      : '¿Confirmás que fallaron tu coordenada actual? Se guardará junto con la pista ingresada y recibirás otra coordenada si quedan disponibles.';
 
   return (
     <>
@@ -227,10 +227,11 @@ function PlayerCoordinateCard({
             Tu coordenada actual
           </h2>
 
-          {/* <p className={styles.description}>
-            Sólo vos podés ver esta carta. Da una pista que conecte
-            las palabras de esa columna y esa fila.
-          </p> */}
+          {hasCoordinate && (
+            <p className={styles.description}>
+              Mantené pulsada la carta para verla. Soltá para ocultarla.
+            </p>
+          )}
         </div>
 
         {hasCoordinate && (

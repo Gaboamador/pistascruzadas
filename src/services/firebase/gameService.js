@@ -9,6 +9,7 @@ import {
   TABLE_STATUS,
 } from '@/constants/table';
 import { db } from '@/services/firebase/firebase';
+import { isValidBoardWords } from '@/utils/words';
 
 function getColumnLabel(index) {
   return String.fromCharCode(65 + index);
@@ -57,17 +58,22 @@ function shuffleItems(items) {
 }
 
 function validateBoardPreparation(boardData, gridSize) {
-  const isValid =
-    boardData
-    && boardData.gridSize === gridSize
-    && Array.isArray(boardData.columnWords)
-    && Array.isArray(boardData.rowWords)
-    && boardData.columnWords.length === gridSize
-    && boardData.rowWords.length === gridSize;
-
-  if (!isValid) {
+  if (
+    !boardData
+    || boardData.gridSize !== gridSize
+    || !Array.isArray(boardData.columnWords)
+    || !Array.isArray(boardData.rowWords)
+    || boardData.columnWords.length !== gridSize
+    || boardData.rowWords.length !== gridSize
+  ) {
     throw new Error(
       'La preparación del tablero no coincide con la grilla actual.',
+    );
+  }
+
+  if (!isValidBoardWords(boardData, gridSize)) {
+    throw new Error(
+      'La preparación contiene palabras no oficiales o tarjetas repetidas. Regenerá el tablero antes de iniciar la partida.',
     );
   }
 }

@@ -123,6 +123,14 @@
   letter-spacing: 0.12em;
 }
 
+.codeRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: $space-sm;
+  row-gap: 0;
+}
+
 .description {
   max-width: 34rem;
   margin:
@@ -992,8 +1000,8 @@
   .header {
     display: grid;
     grid-template-columns:
-      minmax(0, 0.8fr)
-      minmax(0, 1.2fr);
+      minmax(0, 1fr)
+      minmax(0, 1fr);
     align-items: center;
     gap: $space-md;
 
@@ -1022,6 +1030,14 @@
     letter-spacing: 0.08em;
 
     overflow-wrap: anywhere;
+  }
+
+  .codeRow {
+    column-gap: $space-xs;
+  }
+
+  .identityWrapper {
+    flex-wrap: wrap;
   }
 
   .identity {
@@ -1204,3 +1220,16 @@
  
  
  
+
+@media (max-width: 384px) {
+  .header {
+    grid-template-columns: minmax(0, 1fr);
+    gap: $space-sm;
+  }
+
+  .identity {
+    padding: $space-sm 0 0;
+    border-left: 0;
+    border-top: 1px solid $color-border;
+  }
+}

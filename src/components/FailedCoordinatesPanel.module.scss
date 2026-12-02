@@ -398,3 +398,15 @@
       $line-height-normal;
   }
 }
+
+.visibilityButton {
+  width: 100%;
+  margin-top: $space-sm;
+  gap: $space-xs;
+
+  svg {
+    flex: 0 0 auto;
+    width: 1.1em;
+    height: 1.1em;
+  }
+}
