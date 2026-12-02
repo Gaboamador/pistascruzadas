@@ -70,12 +70,20 @@ function CoordinateCard({
     }
   };
 
+  const handlePointerLeave = (event) => {
+    // En pantallas táctiles, el dedo puede salir de la carta sin soltarla.
+    if (event.pointerType !== 'touch') {
+      handlePointerEnd(event);
+    }
+  };
+
   const handlePointerMove = (event) => {
-    if (!isActivePointer(event)) {
+    if (!isActivePointer(event) || event.pointerType === 'touch') {
       return;
     }
 
-    // La captura redirige los eventos aunque el dedo o mouse salga de la carta.
+    // Con mouse (o lápiz), salir de la carta sigue ocultando la coordenada.
+    // La captura redirige los eventos aunque el puntero salga de la carta.
     const bounds = event.currentTarget.getBoundingClientRect();
     if (
       event.clientX < bounds.left
@@ -144,7 +152,7 @@ function CoordinateCard({
       onPointerUp={handlePointerEnd}
       onPointerCancel={handlePointerEnd}
       onLostPointerCapture={handlePointerEnd}
-      onPointerLeave={handlePointerEnd}
+      onPointerLeave={handlePointerLeave}
       onKeyDown={handleKeyDown}
       onKeyUp={handleKeyUp}
       onBlur={hide}
