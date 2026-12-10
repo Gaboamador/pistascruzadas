@@ -5,59 +5,18 @@ import {
 } from 'firebase/firestore';
 
 import {
-  CLUE_MAX_LENGTH,
-  CLUE_MIN_LENGTH,
   GAME_FINISH_REASON,
   PARTICIPANT_STATUS,
   TABLE_STATUS,
 } from '@/constants/table';
 import { db } from '@/services/firebase/firebase';
-
-const COORDINATE_RESULT = Object.freeze({
-  CORRECT: 'correct',
-  FAILED: 'failed',
-});
-
-function validateCoordinateResult(result) {
-  if (
-    result !== COORDINATE_RESULT.CORRECT
-    && result !== COORDINATE_RESULT.FAILED
-  ) {
-    throw new Error(
-      `Resultado de coordenada inválido: ${result}`,
-    );
-  }
-}
-
-function normalizeClue(clue) {
-  if (typeof clue !== 'string') {
-    return '';
-  }
-
-  return clue
-    .trim()
-    .replace(/\s+/g, ' ');
-}
-
-function validateFailedClue(clue) {
-  if (
-    clue.length
-      < CLUE_MIN_LENGTH
-  ) {
-    throw new Error(
-      'Ingresá la pista que diste antes de marcar la coordenada como fallada.',
-    );
-  }
-
-  if (
-    clue.length
-      > CLUE_MAX_LENGTH
-  ) {
-    throw new Error(
-      `La pista puede tener como máximo ${CLUE_MAX_LENGTH} caracteres.`,
-    );
-  }
-}
+import {
+  COORDINATE_RESULT,
+  normalizeClue,
+  validateCoordinateResult,
+  validateFailedClue,
+  planCoordinateResolution,
+} from '@/domain/coordinateResolution';
 
 async function resolveCurrentCoordinate({
   tableCode,
@@ -200,144 +159,18 @@ async function resolveCurrentCoordinate({
       const stateData =
         stateSnapshot.data();
 
-      const revealedCoordinates =
-        Array.isArray(
-          boardData
-            .revealedCoordinates,
-        )
-          ? boardData
-              .revealedCoordinates
-          : [];
+      const { boardUpdate, participantUpdate, stateUpdate, completed } =
+        planCoordinateResolution({
+          boardData, stateData, participantData, result, normalizedClue,
+        });
 
-      const availableCoordinates =
-        Array.isArray(
-          stateData
-            .availableCoordinates,
-        )
-          ? stateData
-              .availableCoordinates
-          : [];
-
-      const discardedCoordinates =
-        Array.isArray(
-          stateData
-            .discardedCoordinates,
-        )
-          ? stateData
-              .discardedCoordinates
-          : [];
-
-      const failedCoordinates =
-        Array.isArray(
-          participantData
-            .failedCoordinates,
-        )
-          ? participantData
-              .failedCoordinates
-          : [];
-
-      const remainingCoordinateCount =
-        stateData
-          .remainingCoordinateCount;
-
-      if (
-        !Number.isInteger(
-          remainingCoordinateCount,
-        )
-        || remainingCoordinateCount
-          <= 0
-      ) {
-        throw new Error(
-          'El contador de coordenadas pendientes es inválido.',
-        );
+      if (boardUpdate) {
+        transaction.update(gameBoardReference, boardUpdate);
       }
+      transaction.update(participantReference, participantUpdate);
+      transaction.update(gameStateReference, stateUpdate);
 
-      if (
-        revealedCoordinates.includes(
-          currentCoordinate,
-        )
-        || discardedCoordinates.includes(
-          currentCoordinate,
-        )
-      ) {
-        throw new Error(
-          'La coordenada actual ya había sido procesada.',
-        );
-      }
-
-      const [
-        nextCoordinate = null,
-        ...remainingCoordinates
-      ] = availableCoordinates;
-
-      const nextRemainingCoordinateCount =
-        remainingCoordinateCount - 1;
-
-      const participantUpdate = {
-        currentCoordinate:
-          nextCoordinate,
-      };
-
-      if (
-        result
-          === COORDINATE_RESULT.CORRECT
-      ) {
-        transaction.update(
-          gameBoardReference,
-          {
-            revealedCoordinates: [
-              ...revealedCoordinates,
-              currentCoordinate,
-            ],
-          },
-        );
-      }
-
-      if (
-        result
-          === COORDINATE_RESULT.FAILED
-      ) {
-        participantUpdate
-          .failedCoordinates = [
-            ...failedCoordinates,
-            {
-              coordinate:
-                currentCoordinate,
-              clue:
-                normalizedClue,
-            },
-          ];
-      }
-
-      transaction.update(
-        participantReference,
-        participantUpdate,
-      );
-
-      transaction.update(
-        gameStateReference,
-        {
-          availableCoordinates:
-            remainingCoordinates,
-
-          discardedCoordinates:
-            result
-              === COORDINATE_RESULT.FAILED
-              ? [
-                  ...discardedCoordinates,
-                  currentCoordinate,
-                ]
-              : discardedCoordinates,
-
-          remainingCoordinateCount:
-            nextRemainingCoordinateCount,
-        },
-      );
-
-      if (
-        nextRemainingCoordinateCount
-          === 0
-      ) {
+      if (completed) {
         transaction.update(
           tableReference,
           {
