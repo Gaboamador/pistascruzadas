@@ -5,12 +5,13 @@ import {
   serverTimestamp,
 } from 'firebase/firestore';
 
-import { TABLE_STATUS } from '@/constants/table';
 import { db } from '@/services/firebase/firebase';
 import {
-  generateBoardWords,
-  isValidBoardWords,
-} from '@/utils/words';
+  isValidBoardPreparation,
+  validateBoardHost,
+  validateBoardWords,
+  selectBoardPreparation,
+} from '@/domain/gameLifecycle';
 
 /*
  * React StrictMode puede montar, desmontar y volver a montar
@@ -45,56 +46,6 @@ function getBoardPreparationPromiseKey({
   return `${tableCode}:${gridSize}`;
 }
 
-function isValidBoardPreparation(
-  boardData,
-  gridSize,
-) {
-  return Boolean(
-    boardData
-      && boardData.gridSize === gridSize
-      && isValidBoardWords(boardData, gridSize),
-  );
-}
-
-function validateHostTable({
-  tableSnapshot,
-  uid,
-  expectedGridSize,
-}) {
-  if (!tableSnapshot.exists()) {
-    throw new Error(
-      'La mesa no existe.',
-    );
-  }
-
-  const tableData =
-    tableSnapshot.data();
-
-  if (tableData.hostUid !== uid) {
-    throw new Error(
-      'Solamente el anfitrión puede preparar el tablero.',
-    );
-  }
-
-  if (
-    tableData.status
-      !== TABLE_STATUS.LOBBY
-  ) {
-    throw new Error(
-      'El tablero sólo puede prepararse antes de iniciar la partida.',
-    );
-  }
-
-  if (
-    tableData.gridSize
-      !== expectedGridSize
-  ) {
-    throw new Error(
-      'El tamaño de la grilla cambió durante la operación.',
-    );
-  }
-}
-
 async function createOrReadBoardPreparation({
   tableCode,
   uid,
@@ -124,33 +75,21 @@ async function createOrReadBoardPreparation({
         ),
       ]);
 
-      validateHostTable({
-        tableSnapshot,
+      validateBoardHost({
+        tableData: tableSnapshot.exists() ? tableSnapshot.data() : null,
         uid,
         expectedGridSize:
           gridSize,
       });
 
-      if (
-        boardSnapshot.exists()
-        && isValidBoardPreparation(
-          boardSnapshot.data(),
-          gridSize,
-        )
-      ) {
-        const boardData =
-          boardSnapshot.data();
+      const { needsWrite, ...boardWords } = selectBoardPreparation(
+        boardSnapshot.exists() ? boardSnapshot.data() : null,
+        gridSize,
+      );
 
-        return {
-          columnWords:
-            boardData.columnWords,
-          rowWords:
-            boardData.rowWords,
-        };
+      if (!needsWrite) {
+        return boardWords;
       }
-
-      const boardWords =
-        generateBoardWords(gridSize);
 
       transaction.set(
         boardReference,
@@ -228,11 +167,7 @@ async function saveBoardPreparation({
   gridSize,
   boardWords,
 }) {
-  if (!isValidBoardWords(boardWords, gridSize)) {
-    throw new Error(
-      'El tablero debe contener palabras oficiales de tarjetas distintas.',
-    );
-  }
+  validateBoardWords(boardWords, gridSize);
 
   const tableReference = doc(
     db,
@@ -251,8 +186,8 @@ async function saveBoardPreparation({
           tableReference,
         );
 
-      validateHostTable({
-        tableSnapshot,
+      validateBoardHost({
+        tableData: tableSnapshot.exists() ? tableSnapshot.data() : null,
         uid,
         expectedGridSize:
           gridSize,

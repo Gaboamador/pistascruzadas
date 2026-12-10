@@ -5,10 +5,9 @@ import {
 } from 'firebase/firestore';
 
 import {
-  GAME_FINISH_REASON,
-  PARTICIPANT_STATUS,
-  TABLE_STATUS,
-} from '@/constants/table';
+  validateManualFinish,
+  getManualFinishUpdate,
+} from '@/domain/gameLifecycle';
 import { db } from '@/services/firebase/firebase';
 
 async function finishGameManually({
@@ -58,34 +57,9 @@ async function finishGameManually({
     const participantData =
       participantSnapshot.data();
 
-    if (tableData.hostUid !== uid) {
-      throw new Error(
-        'Solamente el anfitrión puede finalizar la partida.',
-      );
-    }
+    validateManualFinish({ tableData, participantData, uid });
 
-    if (
-      participantData.status
-      !== PARTICIPANT_STATUS.ACTIVE
-    ) {
-      throw new Error(
-        'El anfitrión ya no figura como participante activo.',
-      );
-    }
-
-    if (
-      tableData.status !== TABLE_STATUS.PLAYING
-    ) {
-      throw new Error(
-        'La partida no está actualmente en curso.',
-      );
-    }
-
-    transaction.update(tableReference, {
-      status: TABLE_STATUS.FINISHED,
-      finishedAt: serverTimestamp(),
-      finishReason: GAME_FINISH_REASON.MANUAL,
-    });
+    transaction.update(tableReference, getManualFinishUpdate(serverTimestamp()));
   });
 }
 

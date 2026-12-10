@@ -8,10 +8,10 @@ import {
 } from 'firebase/firestore';
 
 import {
-  PARTICIPANT_ROLE,
-  PARTICIPANT_STATUS,
-  TABLE_STATUS,
-} from '@/constants/table';
+  validateRestart,
+  getParticipantReset,
+  getRestartTableUpdate,
+} from '@/domain/gameLifecycle';
 import { db } from '@/services/firebase/firebase';
 
 const FIRESTORE_BATCH_WRITE_LIMIT = 500;
@@ -85,28 +85,7 @@ async function restartFinishedTable({
   const hostParticipantData =
     hostParticipantSnapshot.data();
 
-  if (
-    tableData.status
-      !== TABLE_STATUS.FINISHED
-  ) {
-    throw new Error(
-      'Sólo puede prepararse otra partida después de finalizar la actual.',
-    );
-  }
-
-  if (
-    tableData.hostUid !== hostUid
-    || hostParticipantData.uid
-      !== hostUid
-    || hostParticipantData.role
-      !== PARTICIPANT_ROLE.HOST
-    || hostParticipantData.status
-      !== PARTICIPANT_STATUS.ACTIVE
-  ) {
-    throw new Error(
-      'Solamente el anfitrión activo puede preparar otra partida.',
-    );
-  }
+  validateRestart({ tableData, hostParticipantData, hostUid });
 
   const setupBoardReference = doc(
     db,
@@ -153,10 +132,7 @@ async function restartFinishedTable({
     (participantDocument) => {
       batch.update(
         participantDocument.ref,
-        {
-          currentCoordinate: null,
-          failedCoordinates: [],
-        },
+        getParticipantReset(),
       );
     },
   );
@@ -173,12 +149,7 @@ async function restartFinishedTable({
   batch.delete(gameBoardReference);
   batch.delete(gameStateReference);
 
-  batch.update(tableReference, {
-    status: TABLE_STATUS.LOBBY,
-    startedAt: deleteField(),
-    finishedAt: deleteField(),
-    finishReason: deleteField(),
-  });
+  batch.update(tableReference, getRestartTableUpdate(deleteField()));
 
   await batch.commit();
 }
