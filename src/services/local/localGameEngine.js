@@ -204,5 +204,11 @@ export function createLocalGameEngine({ hostUid, now = Date.now } = {}) {
     active(room, actorUid);
     return copy([...room.joinRequests.values()].filter(r => r.status === JOIN_REQUEST_STATUS.PENDING).sort((a, b) => a.requestedAt - b.requestedAt).map(r => ({ id: r.uid, ...r })));
   }
-  return Object.freeze({ execute, getSnapshot, getOwnJoinRequest, getPendingJoinRequests });
+  // Firestore permite leer el documento público de mesa a cualquier usuario
+  // autenticado. No incluye tablero, participantes ni mazo interno.
+  function getPublicTable(actorUid, tableCode) {
+    if (typeof actorUid !== 'string' || !actorUid) throw new Error('No hay un usuario autenticado.');
+    return room?.table.code === tableCode ? copy(room.table) : null;
+  }
+  return Object.freeze({ execute, getSnapshot, getOwnJoinRequest, getPendingJoinRequests, getPublicTable });
 }

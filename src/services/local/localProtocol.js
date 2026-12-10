@@ -65,7 +65,7 @@ export function createLocalProtocol({ hostUid = 'host', randomId = secureId,
     const pendingJoinRequests = session === host && snapshot
       ? engine.getPendingJoinRequests(hostUid, session.tableCode) : [];
     send(session.link, { type: 'snapshot', revision, tableCode: session.tableCode,
-      snapshot, ownJoinRequest, pendingJoinRequests });
+      snapshot, table: engine.getPublicTable(session.uid, session.tableCode), ownJoinRequest, pendingJoinRequests });
   }
   function broadcast() {
     publish(host);
