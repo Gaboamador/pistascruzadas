@@ -31,6 +31,23 @@ dist/
 .env
 .env.*
 
+
+# Android
+android/.gradle/
+android/.idea/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/public/
+
+# Archivos de firma y compilaciones
+*.apk
+*.aab
+*.jks
+*.keystore
+keystore.properties
+
+
 public/version.json
 
 pistascruzadas.zip

@@ -12,6 +12,8 @@
     "deploy:rules": "firebase deploy --only firestore:rules"
   },
   "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
     "firebase": "^12.16.0",
     "motion": "^12.42.2",
     "react": "^19.2.7",
@@ -20,6 +22,7 @@
     "react-router": "^7.18.1"
   },
   "devDependencies": {
+    "@capacitor/cli": "^7.6.11",
     "@eslint/js": "^10.0.1",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",

@@ -10,6 +10,7 @@ import {
   FiX,
 } from 'react-icons/fi';
 import { registerSW } from 'virtual:pwa-register';
+import { Capacitor } from '@capacitor/core';
 
 import useOnlineStatus from '@/hooks/useOnlineStatus';
 
@@ -45,7 +46,10 @@ function AppStatus() {
     useRef(!isOnline);
 
   useEffect(() => {
-    if (!import.meta.env.PROD) {
+    if (
+      !import.meta.env.PROD
+      || Capacitor.isNativePlatform()
+    ) {
       return undefined;
     }
 
