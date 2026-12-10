@@ -6,90 +6,22 @@ import {
 
 import {
   JOIN_REQUEST_STATUS,
-  JOIN_REQUEST_TYPE,
   PARTICIPANT_ROLE,
   PARTICIPANT_STATUS,
-  TABLE_CODE_CHARACTERS,
   TABLE_CODE_GENERATION_MAX_ATTEMPTS,
-  TABLE_CODE_LENGTH,
   TABLE_STATUS,
 } from '@/constants/table';
+import {
+  JOIN_TABLE_ENTRY_TYPES,
+  JOIN_TABLE_ERROR_CODES,
+  JoinTableError,
+  generateTableCode,
+  getParticipantData,
+  getPublicPlayerData,
+  validateGridChange,
+  getJoinRequestType,
+} from '@/domain/tableLifecycle';
 import { db } from '@/services/firebase/firebase';
-
-const JOIN_TABLE_ERROR_CODES = Object.freeze({
-  TABLE_NOT_FOUND: 'table-not-found',
-  TABLE_FINISHED: 'table-finished',
-  INVALID_PARTICIPANT_STATE:
-    'invalid-participant-state',
-});
-
-const JOIN_TABLE_ENTRY_TYPES = Object.freeze({
-  DIRECT: 'direct',
-  REQUEST: 'request',
-});
-
-class JoinTableError extends Error {
-  constructor(code, message) {
-    super(message);
-
-    this.name = 'JoinTableError';
-    this.code = code;
-  }
-}
-
-function generateTableCode() {
-  let code = '';
-
-  for (
-    let index = 0;
-    index < TABLE_CODE_LENGTH;
-    index += 1
-  ) {
-    const randomIndex = Math.floor(
-      Math.random()
-      * TABLE_CODE_CHARACTERS.length,
-    );
-
-    code +=
-      TABLE_CODE_CHARACTERS[randomIndex];
-  }
-
-  return code;
-}
-
-function getParticipantData({
-  uid,
-  nickname,
-  role,
-  joinedAt,
-}) {
-  return {
-    uid,
-    nickname,
-    role,
-    status:
-      PARTICIPANT_STATUS.ACTIVE,
-    currentCoordinate: null,
-    failedCoordinates: [],
-    joinedAt,
-  };
-}
-
-function getPublicPlayerData({
-  uid,
-  nickname,
-  role,
-  joinedAt,
-}) {
-  return {
-    uid,
-    nickname,
-    role,
-    status:
-      PARTICIPANT_STATUS.ACTIVE,
-    joinedAt,
-  };
-}
 
 async function createTable({
   uid,
@@ -436,50 +368,10 @@ async function joinTable({
         };
       }
 
-      let requestType =
-        JOIN_REQUEST_TYPE.JOIN;
-
-      if (
-        participantSnapshot.exists()
-        || playerSnapshot.exists()
-      ) {
-        if (
-          !participantSnapshot.exists()
-          || !playerSnapshot.exists()
-        ) {
-          throw new JoinTableError(
-            JOIN_TABLE_ERROR_CODES.INVALID_PARTICIPANT_STATE,
-            'Los registros anteriores del jugador están incompletos.',
-          );
-        }
-
-        const participantData =
-          participantSnapshot.data();
-
-        const playerData =
-          playerSnapshot.data();
-
-        if (
-          participantData.role
-            !== PARTICIPANT_ROLE.PLAYER
-          || playerData.role
-            !== PARTICIPANT_ROLE.PLAYER
-          || participantData.status
-            !== PARTICIPANT_STATUS.LEFT
-          || playerData.status
-            !== PARTICIPANT_STATUS.LEFT
-          || participantData.currentCoordinate
-            !== null
-        ) {
-          throw new JoinTableError(
-            JOIN_TABLE_ERROR_CODES.INVALID_PARTICIPANT_STATE,
-            'El jugador no está en condiciones de solicitar el reingreso.',
-          );
-        }
-
-        requestType =
-          JOIN_REQUEST_TYPE.REJOIN;
-      }
+      const requestType = getJoinRequestType({
+        participantData: participantSnapshot.exists() ? participantSnapshot.data() : null,
+        playerData: playerSnapshot.exists() ? playerSnapshot.data() : null,
+      });
 
       transaction.set(
         joinRequestReference,
@@ -541,22 +433,7 @@ async function updateTableGridSize({
       const tableData =
         tableSnapshot.data();
 
-      if (
-        tableData.hostUid !== uid
-      ) {
-        throw new Error(
-          'Solamente el anfitrión puede cambiar la grilla.',
-        );
-      }
-
-      if (
-        tableData.status
-        !== TABLE_STATUS.LOBBY
-      ) {
-        throw new Error(
-          'La grilla sólo puede cambiarse antes de iniciar la partida.',
-        );
-      }
+      validateGridChange({ tableData, uid });
 
       if (
         tableData.gridSize

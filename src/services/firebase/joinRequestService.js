@@ -13,8 +13,8 @@ import {
   JOIN_REQUEST_TYPE,
   PARTICIPANT_ROLE,
   PARTICIPANT_STATUS,
-  TABLE_STATUS,
 } from '@/constants/table';
+import { validateHost, validatePendingRequest, validateRequestType, assignJoinCoordinate } from '@/domain/tableLifecycle';
 import { db } from '@/services/firebase/firebase';
 
 function getRequestedAtMillis(
@@ -123,33 +123,6 @@ function subscribeToPendingJoinRequests({
   );
 }
 
-function validateHost({
-  tableData,
-  hostParticipantData,
-  hostUid,
-}) {
-  if (
-    tableData.status
-    !== TABLE_STATUS.PLAYING
-  ) {
-    throw new Error(
-      'La partida ya no está en curso.',
-    );
-  }
-
-  if (
-    tableData.hostUid !== hostUid
-    || hostParticipantData.role
-      !== PARTICIPANT_ROLE.HOST
-    || hostParticipantData.status
-      !== PARTICIPANT_STATUS.ACTIVE
-  ) {
-    throw new Error(
-      'Solamente el anfitrión activo puede resolver solicitudes.',
-    );
-  }
-}
-
 async function rejectJoinRequest({
   tableCode,
   hostUid,
@@ -241,16 +214,7 @@ async function rejectJoinRequest({
       const joinRequestData =
         joinRequestSnapshot.data();
 
-      if (
-        joinRequestData.uid
-          !== requestUid
-        || joinRequestData.status
-          !== JOIN_REQUEST_STATUS.PENDING
-      ) {
-        throw new Error(
-          'La solicitud ya fue resuelta.',
-        );
-      }
+      validatePendingRequest({ joinRequestData, requestUid });
 
       transaction.update(
         joinRequestReference,
@@ -396,94 +360,18 @@ async function approveJoinRequest({
       const joinRequestData =
         joinRequestSnapshot.data();
 
-      if (
-        joinRequestData.uid
-          !== requestUid
-        || joinRequestData.status
-          !== JOIN_REQUEST_STATUS.PENDING
-      ) {
-        throw new Error(
-          'La solicitud ya fue resuelta.',
-        );
-      }
+      validatePendingRequest({ joinRequestData, requestUid });
 
-      const requestType =
-        joinRequestData.type
-        ?? JOIN_REQUEST_TYPE.JOIN;
-
-      if (
-        requestType
-          === JOIN_REQUEST_TYPE.JOIN
-        && playerSnapshot.exists()
-      ) {
-        throw new Error(
-          'Este usuario ya tuvo participación en la mesa.',
-        );
-      }
-
-      if (
-        requestType
-          === JOIN_REQUEST_TYPE.REJOIN
-        && (
-          !playerSnapshot.exists()
-          || playerSnapshot.data().role
-            !== PARTICIPANT_ROLE.PLAYER
-          || playerSnapshot.data().status
-            !== PARTICIPANT_STATUS.LEFT
-        )
-      ) {
-        throw new Error(
-          'El jugador ya no está en condiciones de reingresar.',
-        );
-      }
-
-      if (
-        requestType
-          !== JOIN_REQUEST_TYPE.JOIN
-        && requestType
-          !== JOIN_REQUEST_TYPE.REJOIN
-      ) {
-        throw new Error(
-          'El tipo de solicitud es inválido.',
-        );
-      }
+      const requestType = validateRequestType({
+        joinRequestData,
+        playerData: playerSnapshot.exists() ? playerSnapshot.data() : null,
+      });
 
       const gameStateData =
         gameStateSnapshot.data();
 
-      const availableCoordinates =
-        Array.isArray(
-          gameStateData
-            .availableCoordinates,
-        )
-          ? gameStateData
-              .availableCoordinates
-          : [];
-
-      if (
-        availableCoordinates.length
-        === 0
-      ) {
-        throw new Error(
-          'No quedan coordenadas disponibles para incorporar a otro jugador.',
-        );
-      }
-
-      if (
-        !Number.isInteger(
-          gameStateData
-            .remainingCoordinateCount,
-        )
-      ) {
-        throw new Error(
-          'El contador de coordenadas pendientes es inválido.',
-        );
-      }
-
-      const [
-        assignedCoordinate,
-        ...remainingAvailableCoordinates
-      ] = availableCoordinates;
+      const { assignedCoordinate, remainingAvailableCoordinates } =
+        assignJoinCoordinate(gameStateData);
 
       if (
         requestType

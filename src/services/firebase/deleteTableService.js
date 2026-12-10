@@ -6,11 +6,7 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 
-import {
-  PARTICIPANT_ROLE,
-  PARTICIPANT_STATUS,
-  TABLE_STATUS,
-} from '@/constants/table';
+import { validateClose } from '@/domain/tableLifecycle';
 import { db } from '@/services/firebase/firebase';
 
 const FIRESTORE_BATCH_WRITE_LIMIT = 500;
@@ -64,31 +60,7 @@ async function closeTable({
   const hostParticipantData =
     hostParticipantSnapshot.data();
 
-  const canCloseCurrentStatus =
-    tableData.status
-      === TABLE_STATUS.LOBBY
-    || tableData.status
-      === TABLE_STATUS.FINISHED;
-
-  if (!canCloseCurrentStatus) {
-    throw new Error(
-      'La mesa sólo puede cerrarse desde el lobby o después de finalizar la partida.',
-    );
-  }
-
-  if (
-    tableData.hostUid !== hostUid
-    || hostParticipantData.uid
-      !== hostUid
-    || hostParticipantData.role
-      !== PARTICIPANT_ROLE.HOST
-    || hostParticipantData.status
-      !== PARTICIPANT_STATUS.ACTIVE
-  ) {
-    throw new Error(
-      'Solamente el anfitrión activo puede cerrar la mesa.',
-    );
-  }
+  validateClose({ tableData, hostParticipantData, hostUid });
 
   const participantsReference =
     collection(

@@ -4,10 +4,10 @@ import {
 } from 'firebase/firestore';
 
 import {
-  PARTICIPANT_ROLE,
   PARTICIPANT_STATUS,
   TABLE_STATUS,
 } from '@/constants/table';
+import { validateLeave, returnCoordinate } from '@/domain/tableLifecycle';
 import { db } from '@/services/firebase/firebase';
 
 async function leaveTable({
@@ -81,34 +81,7 @@ async function leaveTable({
     const participantData =
       participantSnapshot.data();
 
-    if (
-      participantData.status
-      !== PARTICIPANT_STATUS.ACTIVE
-    ) {
-      throw new Error(
-        'Ya no figurás como jugador activo.',
-      );
-    }
-
-    if (
-      participantData.role
-        === PARTICIPANT_ROLE.HOST
-      || tableData.hostUid === uid
-    ) {
-      throw new Error(
-        'El anfitrión no puede abandonar sin transferir antes el control de la mesa.',
-      );
-    }
-
-    if (
-      tableData.status !== TABLE_STATUS.LOBBY
-      && tableData.status !== TABLE_STATUS.PLAYING
-      && tableData.status !== TABLE_STATUS.FINISHED
-    ) {
-      throw new Error(
-        'No se puede salir de la mesa en su estado actual.',
-      );
-    }
+    validateLeave({ tableData, participantData, uid });
 
     const currentCoordinate =
       participantData.currentCoordinate;
@@ -131,36 +104,8 @@ async function leaveTable({
 
       const stateData = stateSnapshot.data();
 
-      const availableCoordinates = Array.isArray(
-        stateData.availableCoordinates,
-      )
-        ? stateData.availableCoordinates
-        : [];
-
-      const discardedCoordinates = Array.isArray(
-        stateData.discardedCoordinates,
-      )
-        ? stateData.discardedCoordinates
-        : [];
-
-      if (
-        availableCoordinates.includes(
-          currentCoordinate,
-        )
-        || discardedCoordinates.includes(
-          currentCoordinate,
-        )
-      ) {
-        throw new Error(
-          'La coordenada actual ya figura procesada o disponible.',
-        );
-      }
-
       transaction.update(gameStateReference, {
-        availableCoordinates: [
-          ...availableCoordinates,
-          currentCoordinate,
-        ],
+        availableCoordinates: returnCoordinate({ stateData, currentCoordinate }),
       });
     }
 
