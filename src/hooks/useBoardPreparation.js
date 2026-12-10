@@ -7,7 +7,7 @@ import {
   ensureBoardPreparation,
   saveBoardPreparation,
   subscribeToBoardPreparation,
-} from '@/services/firebase/boardPreparationService';
+} from '@/services/gameServices';
 
 function useBoardPreparation({
   tableCode,

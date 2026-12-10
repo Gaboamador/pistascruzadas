@@ -38,23 +38,13 @@ import useOnlineStatus from '@/hooks/useOnlineStatus';
 import useTableRoom from '@/hooks/useTableRoom';
 import {
   deleteCurrentAnonymousUser,
-} from '@/services/firebase/authService';
-import {
   closeTable,
-} from '@/services/firebase/deleteTableService';
-import {
   finishGameManually,
-} from '@/services/firebase/finishGameService';
-import {
   approveJoinRequest,
   rejectJoinRequest,
-} from '@/services/firebase/joinRequestService';
-import {
   leaveTable,
-} from '@/services/firebase/leaveTableService';
-import {
   restartFinishedTable,
-} from '@/services/firebase/restartTableService';
+} from '@/services/gameServices';
 import { getGameResult } from '@/utils/gameResult';
 
 import styles from '@/pages/TablePage.module.scss';

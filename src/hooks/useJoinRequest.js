@@ -3,8 +3,10 @@ import {
   useState,
 } from 'react';
 
-import { subscribeToOwnJoinRequest } from '@/services/firebase/joinRequestService';
-import { subscribeToTable } from '@/services/firebase/tableRoomService';
+import {
+  subscribeToOwnJoinRequest,
+  subscribeToTable,
+} from '@/services/gameServices';
 
 const INITIAL_JOIN_REQUEST_STATE = {
   joinRequest: null,

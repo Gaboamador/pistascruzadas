@@ -20,10 +20,10 @@ import {
 import useBoardPreparation from '@/hooks/useBoardPreparation';
 import useOnlineStatus from '@/hooks/useOnlineStatus';
 import useTableRoom from '@/hooks/useTableRoom';
-import { startGame } from '@/services/firebase/gameService';
 import {
+  startGame,
   updateTableGridSize,
-} from '@/services/firebase/tableService';
+} from '@/services/gameServices';
 import {
   generateBoardWords,
   rerollBoardWord,

@@ -18,7 +18,7 @@ import {
   COORDINATE_RESULT,
   normalizeClue,
   resolveCurrentCoordinate,
-} from '@/services/firebase/coordinateService';
+} from '@/services/gameServices';
 
 import styles from '@/components/PlayerCoordinateCard.module.scss';
 

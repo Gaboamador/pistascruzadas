@@ -20,13 +20,11 @@ import useOnlineStatus from '@/hooks/useOnlineStatus';
 import {
   deleteCurrentAnonymousUser,
   signInAnonymousUser,
-} from '@/services/firebase/authService';
-import {
   JOIN_TABLE_ENTRY_TYPES,
   JOIN_TABLE_ERROR_CODES,
   JoinTableError,
   joinTable,
-} from '@/services/firebase/tableService';
+} from '@/services/gameServices';
 import {
   normalizeNickname,
   normalizeTableCode,

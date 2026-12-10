@@ -3,9 +3,7 @@ import {
   useState,
 } from 'react';
 
-import {
-  subscribeToAuthState,
-} from '@/services/firebase/authService';
+import { subscribeToAuthState } from '@/services/gameServices';
 
 function useAnonymousAuth() {
   const [authState, setAuthState] = useState({

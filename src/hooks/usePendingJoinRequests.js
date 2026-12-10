@@ -3,7 +3,7 @@ import {
   useState,
 } from 'react';
 
-import { subscribeToPendingJoinRequests } from '@/services/firebase/joinRequestService';
+import { subscribeToPendingJoinRequests } from '@/services/gameServices';
 
 const INITIAL_PENDING_REQUESTS_STATE = {
   pendingJoinRequests: [],

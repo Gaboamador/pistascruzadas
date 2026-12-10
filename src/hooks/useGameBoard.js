@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { subscribeToGameBoard } from '@/services/firebase/gameBoardService';
+import { subscribeToGameBoard } from '@/services/gameServices';
 
 function useGameBoard({ tableCode }) {
   const [gameBoard, setGameBoard] = useState(null);

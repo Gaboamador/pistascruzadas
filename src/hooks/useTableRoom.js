@@ -4,7 +4,7 @@ import {
   subscribeToParticipant,
   subscribeToPlayers,
   subscribeToTable,
-} from '@/services/firebase/tableRoomService';
+} from '@/services/gameServices';
 
 const INITIAL_ROOM_STATE = {
   table: null,

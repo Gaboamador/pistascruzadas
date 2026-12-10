@@ -11,8 +11,8 @@ import {
   deleteCurrentAnonymousUser,
   signInAnonymousUser,
   waitForAuthenticatedUser,
-} from '@/services/firebase/authService';
-import { createTable } from '@/services/firebase/tableService';
+  createTable,
+} from '@/services/gameServices';
 import {
   normalizeNickname,
   validateNickname,
