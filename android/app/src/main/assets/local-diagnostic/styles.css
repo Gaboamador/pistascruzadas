@@ -1,0 +1,17 @@
+:host, body { margin: 0; background: #151821; color: #eef1f5; color-scheme: dark; font: 16px system-ui, sans-serif; }
+.diag, .diag * { box-sizing: border-box; }
+.diag { display: block; background: #151821; color: #eef1f5; font: 16px system-ui, sans-serif; width: 100%; max-width: 680px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom)); }
+.diag small { font-weight: 700; color: #a9b8cf; letter-spacing: .08em; }
+.diag h1 { font-size: 26px; margin: 8px 0; }
+.diag h2 { font-size: 18px; margin: 0 0 12px; }
+.diag p { margin: 8px 0; overflow-wrap: anywhere; white-space: pre-line; }
+.diag section { padding: 16px; margin: 16px 0; border-radius: 10px; border: 1px solid #414a5a; background: #222834; }
+.diag button, .diag input, .diag select, .diag textarea { font: inherit; border-radius: 6px; width: 100%; padding: 10px; margin: 5px 0; }
+.diag button { border: 1px solid #6b86a6; background: #36577c; color: white; font-weight: 600; min-height: 42px; cursor: pointer; }
+.diag button:disabled { opacity: .4; cursor: default; }
+.diag input, .diag select, .diag textarea { border: 1px solid #4a5668; background: #11151c; color: #eef1f5; }
+.diag label { display: block; font-size: 14px; color: #bfc9d8; }
+.diag textarea { font: 12px ui-monospace, monospace; resize: vertical; }
+.diag pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
+.diag .coord { font-size: 42px; font-weight: 800; color: #d5b6ff; text-align: center; }
+.diag [hidden] { display: none !important; }
