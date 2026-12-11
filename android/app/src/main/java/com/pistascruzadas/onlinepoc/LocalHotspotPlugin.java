@@ -7,6 +7,9 @@ import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.WindowManager;
+import java.util.ArrayList;
+import java.util.List;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
@@ -42,11 +45,13 @@ public class LocalHotspotPlugin extends Plugin {
         boolean running;
         boolean stopping;
         boolean bridgeVerified;
+        List<HotspotAddressSelector.Address> beforeHotspot;
+        HotspotAddressSelector.Address address;
         final Runnable timeout = () -> fail(this, "Timeout iniciando el motor o el hotspot.");
         Session(PluginCall call) { startCall = call; }
     }
     @PluginMethod public void start(PluginCall call) {
-        if (Build.VERSION.SDK_INT < 33) { call.reject("Esta prueba requiere Android 13 o superior."); return; }
+        if (Build.VERSION.SDK_INT < 33) { call.reject("El modo local requiere Android 13 o superior."); return; }
         if (getPermissionState("nearbyWifi") != PermissionState.GRANTED) {
             requestPermissionForAlias("nearbyWifi", call, "nearbyWifiCallback"); return;
         }
@@ -100,20 +105,35 @@ public class LocalHotspotPlugin extends Plugin {
         WifiManager manager = (WifiManager) getContext().getApplicationContext().getSystemService(Context.WIFI_SERVICE);
         if (manager == null) { fail(s, "WifiManager no disponible."); return; }
         log("3/3 Solicitando hotspot y servidor HTTP/WebSocket.");
+        s.beforeHotspot = networkAddresses();
+        log("Interfaces antes del hotspot: " + s.beforeHotspot);
         try {
             manager.startLocalOnlyHotspot(new WifiManager.LocalOnlyHotspotCallback() {
                 @Override public void onStarted(WifiManager.LocalOnlyHotspotReservation result) {
                     if (!live(s)) { result.close(); return; }
                     s.reservation = result;
-                    startServer(s);
+                    findHotspotAddress(s, 0);
                 }
                 @Override public void onFailed(int reason) { fail(s, "Android rechazó el hotspot. Código " + reason); }
                 @Override public void onStopped() { if (live(s)) { s.reservation = null; fail(s, "Android detuvo el hotspot."); } }
             }, main);
         } catch (Exception error) { fail(s, "Hotspot: " + error); }
     }
+    private void findHotspotAddress(Session s, int attempt) {
+        if (!live(s)) return;
+        List<HotspotAddressSelector.Address> after = networkAddresses();
+        HotspotAddressSelector.Address candidate = HotspotAddressSelector.select(s.beforeHotspot, after);
+        if (candidate == null) {
+            if (attempt < 20) { main.postDelayed(() -> findHotspotAddress(s, attempt + 1), 250); return; }
+            fail(s, "No se pudo identificar una IPv4 exclusiva del hotspot. Interfaces: " + after);
+            return;
+        }
+        s.address = candidate;
+        log("Interfaz elegida para el servidor: " + candidate);
+        startServer(s);
+    }
     private void startServer(Session s) {
-        LocalHttpServer server = new LocalHttpServer(getContext(), PORT, new LocalHttpServer.Listener() {
+        LocalHttpServer server = new LocalHttpServer(getContext(), s.address.ip, PORT, new LocalHttpServer.Listener() {
             private void dispatch(String command, String id, String text) {
                 main.post(() -> { if (live(s)) s.runtime.dispatch(command, id, text); });
             }
@@ -129,6 +149,7 @@ public class LocalHotspotPlugin extends Plugin {
                 main.post(() -> {
                     if (!live(s)) return;
                     s.running = true; main.removeCallbacks(s.timeout);
+                    getActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                     log("Servidor local listo en puerto " + PORT + ".");
                     PluginCall call = s.startCall; s.startCall = null;
                     if (call != null) call.resolve(status());
@@ -177,8 +198,9 @@ public class LocalHotspotPlugin extends Plugin {
     private void shutdown(Session s, String reason, PluginCall stopCall) {
         if (current != s || s.stopping) return;
         s.stopping = true; s.running = false;
+        if (getActivity() != null) getActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         main.removeCallbacks(s.timeout);
-        if (s.startCall != null) { s.startCall.reject(reason); s.startCall = null; }
+        PluginCall failedStart = s.startCall; s.startCall = null;
         if (s.runtime != null) { s.runtime.close(); s.runtime = null; }
         WifiManager.LocalOnlyHotspotReservation reservation = s.reservation; s.reservation = null;
         LocalHttpServer server = s.server; s.server = null;
@@ -193,6 +215,7 @@ public class LocalHotspotPlugin extends Plugin {
                         log("Servidor, hotspot y runtime detenidos.");
                         JSObject event = new JSObject(); event.put("reason", reason);
                         notifyListeners("hotspotStopped", event);
+                        if (failedStart != null) failedStart.reject(reason);
                         if (stopCall != null) stopCall.resolve(status());
                     }
                 });
@@ -205,15 +228,20 @@ public class LocalHotspotPlugin extends Plugin {
         result.put("active", s != null && s.running);
         result.put("busy", s != null && !s.running);
         result.put("bridgeVerified", s != null && s.bridgeVerified);
-        result.put("addresses", addresses());
+        JSArray items = new JSArray();
+        if (s != null && s.running && s.address != null) {
+            JSObject item = new JSObject(); item.put("interface", s.address.name);
+            item.put("url", "http://" + s.address.ip + ":" + PORT); items.put(item);
+        }
+        result.put("addresses", items);
         if (s != null && s.reservation != null) {
             SoftApConfiguration config = s.reservation.getSoftApConfiguration();
             result.put("ssid", config.getSsid()); result.put("password", config.getPassphrase());
         }
         return result;
     }
-    private JSArray addresses() {
-        JSArray items = new JSArray();
+    private List<HotspotAddressSelector.Address> networkAddresses() {
+        List<HotspotAddressSelector.Address> items = new ArrayList<>();
         try {
             Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
             while (interfaces != null && interfaces.hasMoreElements()) {
@@ -223,9 +251,7 @@ public class LocalHotspotPlugin extends Plugin {
                 while (ips.hasMoreElements()) {
                     InetAddress ip = ips.nextElement();
                     if (!(ip instanceof Inet4Address) || !ip.isSiteLocalAddress() || ip.isLinkLocalAddress()) continue;
-                    JSObject item = new JSObject(); item.put("interface", network.getName());
-                    item.put("url", "http://" + ip.getHostAddress() + ":" + PORT);
-                    items.put(item);
+                    items.add(new HotspotAddressSelector.Address(network.getName(), ip.getHostAddress()));
                 }
             }
         } catch (Exception e) { log("No se pudieron enumerar las IP: " + e.getMessage()); }

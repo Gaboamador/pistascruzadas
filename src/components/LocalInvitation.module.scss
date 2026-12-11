@@ -4,3 +4,7 @@
 .qr { width: min(100%, 220px); height: auto; background: white; }
 .url { overflow-wrap: anywhere; max-width: 100%; user-select: text; }
 .panel select { max-width: 100%; }
+
+.panel { background-color: $color-bg-elevated-2; color: $color-text-primary; border-color: $color-border; box-shadow: $shadow-md; }
+.panel details { border-top: 1px solid $color-border; padding-top: $space-sm; color: $color-text-secondary; font-size: $font-size-sm; }
+.qr { border-radius: $radius-sm; }

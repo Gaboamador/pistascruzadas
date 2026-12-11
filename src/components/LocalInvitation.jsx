@@ -1,3 +1,4 @@
+import { FiUserPlus } from 'react-icons/fi';
 import { useEffect, useState } from 'react';
 import { getRuntime } from '@/services/serviceRuntime';
 import { wifiPayload, invitationUrl } from '@/services/local/localTransport';
@@ -22,7 +23,7 @@ export default function LocalInvitation({ tableCode }) {
   const base = addresses.find(a=>a.url===selected)?.url || preferred?.url;
   const url = base ? invitationUrl(base, tableCode) : '';
   return <div className={styles.invitation}>
-    <button type="button" className="button button--secondary" onClick={() => {setOpen(v=>!v); if (!open) refresh();}} aria-expanded={open}>{open?'Ocultar invitación':'Invitar jugadores'}</button>
+    <button type="button" className="button button--secondary" onClick={() => {setOpen(v=>!v); if (!open) refresh();}} aria-expanded={open}><FiUserPlus aria-hidden="true"/>{open?'Ocultar invitación':'Invitar jugadores'}</button>
     {open && <div className={styles.panel}>
       <h2>Invitá a tus amigos</h2>
       <h3>1. Conectarse al Wi-Fi</h3>

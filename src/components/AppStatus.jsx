@@ -1,4 +1,4 @@
-import { isLocal } from '@/services/serviceRuntime';
+import { getRuntime, isLocal } from '@/services/serviceRuntime';
 import {
   useEffect,
   useRef,
@@ -21,6 +21,14 @@ const CONNECTION_RECOVERED_DURATION = 4000;
 
 function AppStatus() {
   const isOnline = useOnlineStatus();
+  const runtime = getRuntime();
+  const [returning,setReturning] = useState(false);
+  const [returnError,setReturnError] = useState('');
+  async function returnToMenu() {
+    setReturning(true); setReturnError('');
+    try { await runtime.transport.stop(); window.location.replace('/'); }
+    catch(e) { setReturnError(e.message || String(e)); setReturning(false); }
+  }
 
   const [
     isUpdateAvailable,
@@ -177,8 +185,9 @@ function AppStatus() {
             <strong>Sin conexión</strong>
 
             <p>
-              {isLocal() ? 'La mesa no puede actualizarse hasta recuperar la conexión con el anfitrión.' : 'La mesa no puede actualizarse hasta recuperar internet.'}
+              {runtime.mode === 'host' ? 'El servidor local se detuvo. Volvé al menú para iniciar otra mesa.' : isLocal() ? 'La mesa no puede actualizarse hasta recuperar la conexión con el anfitrión.' : 'La mesa no puede actualizarse hasta recuperar internet.'}
             </p>
+            {runtime.mode === 'host' && <><button type="button" className={styles.laterButton} disabled={returning} onClick={returnToMenu}>Volver al menú</button>{returnError && <p role="alert">{returnError}</p>}</>}
           </div>
         </section>
       )}

@@ -18,16 +18,18 @@ final class LocalHttpServer extends NanoWSD {
         void log(String message);
     }
     private final Context context;
+    private final String authority;
     private final Listener listener;
     private final ConcurrentHashMap<String, GuestSocket> sockets = new ConcurrentHashMap<>();
-    LocalHttpServer(Context context, int port, Listener listener) {
-        super(port);
+    LocalHttpServer(Context context, String ip, int port, Listener listener) {
+        super(ip, port);
+        this.authority = ip + ":" + port;
         this.context = context.getApplicationContext();
         this.listener = listener;
     }
     @Override public Response serve(IHTTPSession session) {
         String host = session.getHeaders().get("host");
-        if (host == null || !host.matches("(?:[0-9]{1,3}\\.){3}[0-9]{1,3}:8080")) {
+        if (!authority.equals(host)) {
             return newFixedLengthResponse(Response.Status.FORBIDDEN, MIME_PLAINTEXT, "Usá la dirección IPv4 local indicada por el anfitrión.");
         }
         if (isWebsocketRequested(session)) {

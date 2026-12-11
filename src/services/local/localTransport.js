@@ -39,7 +39,7 @@ export async function startHostTransport(plugin, log = () => {}) {
 export function startGuestTransport({ loc = location, storage = sessionStorage, Socket = WebSocket, onError = () => {}, onProgress = () => {} } = {}) {
   const key = 'pistas-local-session-v1';
   let token = '', socket, stopped = false, retry, heartbeat, handshake, lastPong;
-  let attempt = 0;
+  let attempt = 0, authenticated = false;
   const startedAt = Date.now();
   const progress = message => onProgress(`${Math.round((Date.now() - startedAt) / 1000)} s · ${message}`);
   try { token = storage.getItem(key) || ''; } catch {}
@@ -60,7 +60,7 @@ export function startGuestTransport({ loc = location, storage = sessionStorage, 
       let msg; try { msg = JSON.parse(e.data); } catch { return; }
       adapter.receive(e.data);
       if (msg?.type === 'welcome') {
-        clearTimeout(handshake); token = msg.token;
+        clearTimeout(handshake); clearInterval(heartbeat); token = msg.token; authenticated = true;
         progress('Identidad confirmada por el anfitrión.');
         try { storage.setItem(key, token); } catch {}
         lastPong = Date.now();
@@ -70,8 +70,18 @@ export function startGuestTransport({ loc = location, storage = sessionStorage, 
         }, 10000);
       } else if (msg?.type === 'pong') lastPong = Date.now();
       else if (msg?.type === 'replaced' || (msg?.type === 'error' && msg.code === 'invalid-token')) {
+        if (msg.code === 'invalid-token') {
+          try { storage.removeItem(key); } catch {}
+          // A new invitation at the same IP can belong to a different server.
+          // Only recover automatically before the UI has acquired an identity.
+          if (!authenticated && token) {
+            token = '';
+            progress('La sesión anterior terminó; iniciando una nueva.');
+            try { current.send(JSON.stringify({type:'hello',version:1,token:''})); } catch { current.close(); }
+            return;
+          }
+        }
         stopped = true; clear();
-        if (msg.code === 'invalid-token') { try { storage.removeItem(key); } catch {} }
         onError('La sesión local terminó o fue reemplazada. Volvé a abrir el enlace de invitación.');
         current.close();
       }

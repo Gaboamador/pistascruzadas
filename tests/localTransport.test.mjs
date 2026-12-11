@@ -67,3 +67,15 @@ test('diagnóstico de conexión local registra progreso y conserva un registro a
   const logs=host.getLogs();assert.equal(logs.length,100);assert.match(logs[0],/HTTP prueba 10$/);assert.match(logs.at(-1),/HTTP prueba 109$/);
   logs.length=0;assert.equal(host.getLogs().length,100);
 });
+
+test('una invitación nueva en la misma dirección recupera automáticamente un token vencido antes de autenticar', async t => {
+  const f=fixture(t);
+  f.storage.setItem('pistas-local-session-v1','token-de-otro-servidor');
+  const messages=[];
+  const guest=startGuestTransport({...f,onProgress:msg=>messages.push(msg)});t.after(()=>guest.stop());
+  const user=await guest.adapter.services.waitForAuthenticatedUser();
+  assert.ok(user.uid);
+  assert.notEqual(f.storage.getItem('pistas-local-session-v1'),'token-de-otro-servidor');
+  assert.match(messages.join('\n'),/sesión anterior terminó/);
+  assert.equal(f.Socket.instances.length,1);
+});

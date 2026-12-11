@@ -9,23 +9,24 @@ import '@/styles/main.scss';
 const root = document.getElementById('root');
 const native = Capacitor.getPlatform() === 'android';
 const plugin = registerPlugin('LocalHotspot');
-async function renderApp(services, options) {
+async function renderApp(services, options, unmountMenu) {
   configureServices(services, options);
   const { default: App } = await import('@/App');
+  unmountMenu?.();
   root.replaceChildren();
   createRoot(root).render(<StrictMode><BrowserRouter><App /></BrowserRouter></StrictMode>);
 }
-async function online() {
+async function online(unmountMenu) {
   const services = await import('@/services/onlineServices');
-  await renderApp(services, { mode: 'online', native });
+  await renderApp(services, { mode: 'online', native }, unmountMenu);
 }
 async function menu() {
   const { mountModeMenu } = await import('@/components/ModeMenu');
-  mountModeMenu(root, async (mode, log) => {
+  mountModeMenu(root, async (mode, log, unmountMenu) => {
     history.replaceState(null, '', '/');
-    if (mode === 'online') return online();
+    if (mode === 'online') return online(unmountMenu);
     const transport = await startHostTransport(plugin, log);
-    try { await renderApp(transport.adapter.services, { mode: 'host', native, adapter: transport.adapter, transport }); }
+    try { await renderApp(transport.adapter.services, { mode: 'host', native, adapter: transport.adapter, transport }, unmountMenu); }
     catch (error) { await transport.stop(); throw error; }
   });
 }

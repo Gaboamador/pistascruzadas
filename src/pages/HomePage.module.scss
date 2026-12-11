@@ -35,3 +35,47 @@
   width: min(100%, 22rem);
   margin: $space-xl auto 0;
 }
+// Acción secundaria de navegación, diferenciada de las acciones de juego.
+.changeMode {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-xs;
+  justify-self: center;
+  max-width: 100%;
+  margin-top: $space-sm;
+  min-height: 2.75rem;
+  padding: $space-xs $space-md;
+  font: inherit;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  color: $color-text-secondary;
+  background-color: $color-bg-elevated-1;
+  border: 1px solid $color-border-strong;
+  border-radius: $radius-md;
+  box-shadow: $shadow-sm;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 160ms ease, box-shadow 160ms ease,
+    transform 160ms ease, opacity 160ms ease;
+
+  svg {
+    flex: 0 0 auto;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  &:not(:disabled):hover {
+    background-color: $color-bg-elevated-2;
+  }
+
+  &:not(:disabled):active {
+    transform: translateY(1px);
+    box-shadow: none;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: wait;
+  }
+}

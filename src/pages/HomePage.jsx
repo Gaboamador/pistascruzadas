@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { getRuntime } from '@/services/serviceRuntime';
+import { FiRepeat } from 'react-icons/fi';
 import { Link, useLocation } from 'react-router';
 
 import styles from '@/pages/HomePage.module.scss';
@@ -39,7 +40,8 @@ function HomePage() {
           {runtime.mode !== 'host' && <Link to="/unirse" className="button button--secondary">
             Unirse a una mesa
           </Link>}
-          {runtime.native && <button type="button" disabled={busy} className="button button--secondary" onClick={exitMode}>Cambiar modalidad</button>}
+          {runtime.native && <button type="button" disabled={busy} className={styles.changeMode} onClick={exitMode}><FiRepeat aria-hidden="true"/> Cambiar 
+          modalidad</button>}
           {error && <p role="alert">{error}</p>}
         </div>
       </section>

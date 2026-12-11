@@ -1,3 +1,4 @@
+import ModeIndicator from '@/components/ModeIndicator';
 import { getRuntime } from '@/services/serviceRuntime';
 import {
   Navigate,
@@ -109,6 +110,7 @@ function App() {
   return (
     <>
       <AppBackground />
+      <ModeIndicator />
 
       {content}
 
