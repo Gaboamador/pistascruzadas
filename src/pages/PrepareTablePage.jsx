@@ -1,3 +1,4 @@
+import { connectionMessage } from '@/services/serviceRuntime';
 import { useState } from 'react';
 import { FiRefreshCw } from 'react-icons/fi';
 import {
@@ -312,7 +313,7 @@ function BoardPreparation({
 
       if (!isOnline) {
         setGridUpdateError(
-          'Necesitás conexión a internet para cambiar el tamaño de la grilla.',
+          connectionMessage('Necesitás conexión a internet para cambiar el tamaño de la grilla.'),
         );
 
         return;
@@ -346,7 +347,7 @@ function BoardPreparation({
     () => {
       if (!isOnline) {
         setGridUpdateError(
-          'Necesitás conexión a internet para modificar las palabras.',
+          connectionMessage('Necesitás conexión a internet para modificar las palabras.'),
         );
 
         return;
@@ -367,7 +368,7 @@ function BoardPreparation({
   ) => {
     if (!isOnline) {
       setGridUpdateError(
-        'Necesitás conexión a internet para modificar las palabras.',
+        connectionMessage('Necesitás conexión a internet para modificar las palabras.'),
       );
 
       return;
@@ -398,7 +399,7 @@ function BoardPreparation({
 
       if (!isOnline) {
         setStartGameError(
-          'Necesitás conexión a internet para iniciar la partida.',
+          connectionMessage('Necesitás conexión a internet para iniciar la partida.'),
         );
 
         return;
@@ -439,7 +440,7 @@ function BoardPreparation({
 
       if (!isOnline) {
         setStartGameError(
-          'Necesitás conexión a internet para iniciar la partida.',
+          connectionMessage('Necesitás conexión a internet para iniciar la partida.'),
         );
 
         setIsStartModalOpen(false);

@@ -1,3 +1,4 @@
+import { connectionMessage, isLocal } from '@/services/serviceRuntime';
 import {
   useEffect,
   useState,
@@ -536,7 +537,7 @@ function JoinTablePage({ user }) {
     user ?? activeUser;
 
   const [tableCode, setTableCode] =
-    useState('');
+    useState(() => isLocal() ? normalizeTableCode(new URLSearchParams(window.location.search).get('code') || '') : '');
 
   const [nickname, setNickname] =
     useState('');
@@ -681,7 +682,7 @@ function JoinTablePage({ user }) {
 
     if (!isOnline) {
       setSubmitError(
-        'Necesitás conexión a internet para unirte a una mesa.',
+        connectionMessage('Necesitás conexión a internet para unirte a una mesa.'),
       );
 
       return;

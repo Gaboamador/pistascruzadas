@@ -146,6 +146,21 @@ public class LocalHotspotPlugin extends Plugin {
             call.resolve();
         });
     }
+    @PluginMethod public void generateQr(PluginCall call) {
+        String text = call.getString("text");
+        if (text == null || text.isEmpty() || text.length() > 1024) { call.reject("Contenido QR inválido."); return; }
+        try {
+            java.util.Map<com.google.zxing.EncodeHintType, Object> hints = new java.util.EnumMap<>(com.google.zxing.EncodeHintType.class);
+            hints.put(com.google.zxing.EncodeHintType.CHARACTER_SET, "UTF-8");
+            hints.put(com.google.zxing.EncodeHintType.MARGIN, 4);
+            com.google.zxing.common.BitMatrix matrix = new com.google.zxing.qrcode.QRCodeWriter().encode(text, com.google.zxing.BarcodeFormat.QR_CODE, 0, 0, hints);
+            StringBuilder path = new StringBuilder();
+            for (int y = 0; y < matrix.getHeight(); y++) for (int x = 0; x < matrix.getWidth(); x++) {
+                if (matrix.get(x, y)) path.append("M").append(x).append(" ").append(y).append("h1v1h-1z");
+            }
+            JSObject result = new JSObject(); result.put("size", matrix.getWidth()); result.put("path", path.toString()); call.resolve(result);
+        } catch (Exception error) { call.reject("No se pudo generar el QR: " + error.getMessage()); }
+    }
     @PluginMethod public void getStatus(PluginCall call) { main.post(() -> call.resolve(status())); }
     @PluginMethod public void stop(PluginCall call) {
         main.post(() -> {
@@ -166,12 +181,12 @@ public class LocalHotspotPlugin extends Plugin {
         if (s.startCall != null) { s.startCall.reject(reason); s.startCall = null; }
         if (s.runtime != null) { s.runtime.close(); s.runtime = null; }
         WifiManager.LocalOnlyHotspotReservation reservation = s.reservation; s.reservation = null;
-        if (reservation != null) { try { reservation.close(); } catch (Exception ignored) {} }
         LocalHttpServer server = s.server; s.server = null;
         io.execute(() -> {
             try { if (server != null) server.stop(); }
             finally {
                 main.post(() -> {
+                    if (reservation != null) { try { reservation.close(); } catch (Exception ignored) {} }
                     if (current != s) return;
                     current = null;
                     if (!destroyed) {

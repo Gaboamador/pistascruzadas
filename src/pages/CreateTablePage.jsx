@@ -1,3 +1,4 @@
+import { connectionMessage } from '@/services/serviceRuntime';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
@@ -51,7 +52,7 @@ function CreateTablePage({ user }) {
 
     if (!isOnline) {
       setSubmitError(
-        'Necesitás conexión a internet para crear una mesa.',
+        connectionMessage('Necesitás conexión a internet para crear una mesa.'),
       );
 
       return;

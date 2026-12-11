@@ -1,3 +1,4 @@
+import { isLocal } from '@/services/serviceRuntime';
 import {
   useEffect,
   useRef,
@@ -49,6 +50,7 @@ function AppStatus() {
     if (
       !import.meta.env.PROD
       || Capacitor.isNativePlatform()
+      || isLocal()
     ) {
       return undefined;
     }
@@ -175,7 +177,7 @@ function AppStatus() {
             <strong>Sin conexión</strong>
 
             <p>
-              La mesa no puede actualizarse hasta recuperar internet.
+              {isLocal() ? 'La mesa no puede actualizarse hasta recuperar la conexión con el anfitrión.' : 'La mesa no puede actualizarse hasta recuperar internet.'}
             </p>
           </div>
         </section>

@@ -1,3 +1,6 @@
+import LocalInvitation from '@/components/LocalInvitation';
+import { getRuntime } from '@/services/serviceRuntime';
+import { connectionMessage } from '@/services/serviceRuntime';
 import {
   useEffect,
   useRef,
@@ -171,7 +174,7 @@ function PendingJoinRequestsPanel({
 
     if (!isOnline) {
       setRequestActionError(
-        'Necesitás conexión a internet para aprobar solicitudes.',
+        connectionMessage('Necesitás conexión a internet para aprobar solicitudes.'),
       );
 
       return;
@@ -194,7 +197,7 @@ function PendingJoinRequestsPanel({
 
     if (!isOnline) {
       setRequestActionError(
-        'Necesitás conexión a internet para rechazar solicitudes.',
+        connectionMessage('Necesitás conexión a internet para rechazar solicitudes.'),
       );
 
       return;
@@ -219,7 +222,7 @@ function PendingJoinRequestsPanel({
 
       if (!isOnline) {
         setRequestActionError(
-          'Necesitás conexión a internet para resolver solicitudes.',
+          connectionMessage('Necesitás conexión a internet para resolver solicitudes.'),
         );
 
         setConfirmationRequest(null);
@@ -943,7 +946,7 @@ function TablePage({ user }) {
 
       if (!isOnline) {
         setLeaveError(
-          'Necesitás conexión a internet para abandonar la mesa.',
+          connectionMessage('Necesitás conexión a internet para abandonar la mesa.'),
         );
 
         return;
@@ -970,7 +973,7 @@ function TablePage({ user }) {
 
       if (!isOnline) {
         setFinishGameError(
-          'Necesitás conexión a internet para finalizar la partida.',
+          connectionMessage('Necesitás conexión a internet para finalizar la partida.'),
         );
 
         return;
@@ -997,7 +1000,7 @@ function TablePage({ user }) {
 
       if (!isOnline) {
         setRestartTableError(
-          'Necesitás conexión a internet para preparar otra partida.',
+          connectionMessage('Necesitás conexión a internet para preparar otra partida.'),
         );
 
         return;
@@ -1024,7 +1027,7 @@ function TablePage({ user }) {
 
       if (!isOnline) {
         setDeleteTableError(
-          'Necesitás conexión a internet para cerrar la mesa.',
+          connectionMessage('Necesitás conexión a internet para cerrar la mesa.'),
         );
 
         return;
@@ -1051,7 +1054,7 @@ function TablePage({ user }) {
 
       if (!isOnline) {
         setLeaveError(
-          'Necesitás conexión a internet para abandonar la mesa.',
+          connectionMessage('Necesitás conexión a internet para abandonar la mesa.'),
         );
 
         setConfirmationAction('');
@@ -1109,7 +1112,7 @@ const handleConfirmFinish =
 
     if (!isOnline) {
       setFinishGameError(
-        'Necesitás conexión a internet para finalizar la partida.',
+        connectionMessage('Necesitás conexión a internet para finalizar la partida.'),
       );
 
       setConfirmationAction('');
@@ -1158,7 +1161,7 @@ const handleConfirmFinish =
 
       if (!isOnline) {
         setRestartTableError(
-          'Necesitás conexión a internet para preparar otra partida.',
+          connectionMessage('Necesitás conexión a internet para preparar otra partida.'),
         );
 
         setConfirmationAction('');
@@ -1207,7 +1210,7 @@ const handleConfirmFinish =
 
       if (!isOnline) {
         setDeleteTableError(
-          'Necesitás conexión a internet para cerrar la mesa.',
+          connectionMessage('Necesitás conexión a internet para cerrar la mesa.'),
         );
 
         setConfirmationAction('');
@@ -1264,6 +1267,7 @@ const handleConfirmFinish =
     <>
       <main className={styles.page}>
         <section className={styles.room}>
+          {isHost && getRuntime().mode === 'host' && <LocalInvitation tableCode={normalizedTableCode} />}
           <header className={styles.header}>
             <div>
               <p

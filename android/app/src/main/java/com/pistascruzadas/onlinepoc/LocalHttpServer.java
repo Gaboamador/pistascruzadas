@@ -79,25 +79,31 @@ final class LocalHttpServer extends NanoWSD {
     }
     @Override protected Response serveHttp(IHTTPSession session) {
         if (session.getMethod() != Method.GET) return newFixedLengthResponse(Response.Status.METHOD_NOT_ALLOWED, MIME_PLAINTEXT, "Método no permitido.");
-        switch (session.getUri()) {
-            case "/": case "/index.html": return asset("index.html", "text/html; charset=utf-8");
-            case "/app.js": return asset("app.js", "application/javascript; charset=utf-8");
-            case "/guest.js": return asset("guest.js", "application/javascript; charset=utf-8");
-            case "/styles.css": return asset("styles.css", "text/css; charset=utf-8");
-            case "/health": return newFixedLengthResponse(Response.Status.OK, "application/json", "{\"status\":\"ok\",\"server\":\"android-local\"}");
-            default: return newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "Recurso no encontrado.");
-        }
+        String uri = session.getUri();
+        listener.log("HTTP " + uri + " desde " + session.getRemoteIpAddress());
+        if ("/health".equals(uri)) return newFixedLengthResponse(Response.Status.OK, "application/json", "{\"status\":\"ok\",\"server\":\"android-local\"}");
+        if (uri.matches("/|/index\\.html|/unirse|/mesa/[A-Z0-9]{1,32}(/preparar)?")) return asset("index.html", "text/html; charset=utf-8");
+        // Only public Vite output. Never expose local-engine or native assets.
+        if (!uri.matches("/(assets|icons)/[A-Za-z0-9_ .-]+" ) && !uri.equals("/favicon.svg")) return newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "Recurso no encontrado.");
+        if (uri.contains("..")) return newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "Recurso no encontrado.");
+        String lower = uri.toLowerCase(java.util.Locale.ROOT);
+        String mime = lower.endsWith(".js") ? "application/javascript" : lower.endsWith(".css") ? "text/css" : lower.endsWith(".svg") ? "image/svg+xml" : lower.endsWith(".png") ? "image/png" : lower.endsWith(".ttf") ? "font/ttf" : lower.endsWith(".woff2") ? "font/woff2" : lower.endsWith(".woff") ? "font/woff" : null;
+        if (mime == null) return newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "Recurso no encontrado.");
+        return asset(uri.substring(1), mime);
     }
     private Response asset(String name, String mime) {
-        try (InputStream in = context.getAssets().open("local-diagnostic/" + name)) {
+        try (InputStream in = context.getAssets().open("public/" + name)) {
             byte[] bytes = in.readAllBytes();
             Response response = newFixedLengthResponse(Response.Status.OK, mime, new ByteArrayInputStream(bytes), bytes.length);
-            response.addHeader("Cache-Control", "no-store");
+            // Vite fingerprints assets; HTML and other files must remain fresh.
+            boolean fingerprinted = name.matches("assets/[^/]+-[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9]+" );
+            response.addHeader("Cache-Control", fingerprinted ? "private, max-age=3600" : "no-store");
+            listener.log("HTTP 200 " + name + " (" + bytes.length + " bytes)");
             response.addHeader("X-Content-Type-Options", "nosniff");
             return response;
         } catch (IOException e) {
-            listener.log("Error leyendo recurso de diagnóstico: " + name);
-            return newFixedLengthResponse(Response.Status.INTERNAL_ERROR, MIME_PLAINTEXT, "Recurso no disponible.");
+            listener.log("Error leyendo recurso web: " + name);
+            return newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "Recurso no disponible.");
         }
     }
 }

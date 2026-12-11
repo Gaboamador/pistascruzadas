@@ -1,0 +1,6 @@
+.invitation { margin: 1rem 0; width: 100%; }
+.panel { display: grid; justify-items: center; gap: .75rem; padding: 1rem; margin-top: .75rem; border: 1px solid currentColor; border-radius: .75rem; text-align: center; }
+.panel h2, .panel h3, .panel p { margin: 0; }
+.qr { width: min(100%, 220px); height: auto; background: white; }
+.url { overflow-wrap: anywhere; max-width: 100%; user-select: text; }
+.panel select { max-width: 100%; }

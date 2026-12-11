@@ -1,3 +1,4 @@
+import { getRuntime } from '@/services/serviceRuntime';
 import { useSyncExternalStore } from 'react';
 
 function subscribeToOnlineStatus(
@@ -35,9 +36,10 @@ function getServerOnlineStatusSnapshot() {
 }
 
 function useOnlineStatus() {
+  const { adapter } = getRuntime();
   return useSyncExternalStore(
-    subscribeToOnlineStatus,
-    getOnlineStatusSnapshot,
+    adapter ? adapter.subscribeConnection : subscribeToOnlineStatus,
+    adapter ? adapter.isConnected : getOnlineStatusSnapshot,
     getServerOnlineStatusSnapshot,
   );
 }

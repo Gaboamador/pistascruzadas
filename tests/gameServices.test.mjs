@@ -52,6 +52,8 @@ register(asModule(`
   }
 `), import.meta.url);
 
+const { configureServices } = await import('../src/services/serviceRuntime.js');
+configureServices(await import('../src/services/onlineServices.js'));
 const services = await import('../src/services/gameServices.js');
 const serviceModules = [
   'authService', 'boardPreparationService', 'coordinateService',

@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "build:local-engine": "vite build --config vite.local-engine.config.js",
-    "build:android": "npm run build:local-engine && npm run build && cap sync android",
+    "build:android": "npm run build:local-engine && npm run build -- --config vite.android.config.js && cap sync android",
     "lint": "eslint .",
     "preview": "vite preview",
     "deploy": "npm run build && npx netlify deploy --prod --dir=dist",

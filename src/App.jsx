@@ -1,3 +1,4 @@
+import { getRuntime } from '@/services/serviceRuntime';
 import {
   Navigate,
   Route,
@@ -60,18 +61,14 @@ function App() {
         <Route
           path="/crear-mesa"
           element={
-            <CreateTablePage
-              user={user}
-            />
+            getRuntime().mode === 'guest' ? <Navigate to="/unirse" replace /> : <CreateTablePage user={user} />
           }
         />
 
         <Route
           path="/unirse"
           element={
-            <JoinTablePage
-              user={user}
-            />
+            getRuntime().mode === 'host' ? <Navigate to="/crear-mesa" replace /> : <JoinTablePage user={user} />
           }
         />
 

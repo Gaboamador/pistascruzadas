@@ -1,3 +1,4 @@
+import { connectionMessage } from '@/services/serviceRuntime';
 import {
   useEffect,
   useState,
@@ -101,7 +102,7 @@ function PlayerCoordinateCard({
 
       if (!isOnline) {
         setError(
-          'Necesitás conexión a internet para resolver la coordenada.',
+          connectionMessage('Necesitás conexión a internet para resolver la coordenada.'),
         );
 
         return;
@@ -145,7 +146,7 @@ function PlayerCoordinateCard({
 
       if (!isOnline) {
         setError(
-          'Necesitás conexión a internet para resolver la coordenada.',
+          connectionMessage('Necesitás conexión a internet para resolver la coordenada.'),
         );
 
         setPendingResult(null);
@@ -175,6 +176,7 @@ function PlayerCoordinateCard({
         await resolveCurrentCoordinate({
           tableCode,
           uid,
+          expectedCoordinate: currentCoordinate,
           result:
             pendingResult,
           clue:
