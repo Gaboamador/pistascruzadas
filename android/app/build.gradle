@@ -1,14 +1,21 @@
 apply plugin: 'com.android.application'
 
+// Local signing credentials: never commit this file or the keystore.
+def signingFile = rootProject.file('keystore.properties')
+def releaseSigning = new Properties()
+if (signingFile.isFile()) {
+    signingFile.withInputStream { releaseSigning.load(it) }
+}
+
 android {
     namespace "com.pistascruzadas.onlinepoc"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.pistascruzadas.onlinepoc"
+        applicationId "com.pistascruzadas.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
-        versionName "1.0"
+        versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +23,17 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            storeFile rootProject.file(releaseSigning.getProperty('storeFile', 'missing-release-key.jks'))
+            storePassword releaseSigning.getProperty('storePassword', '')
+            keyAlias releaseSigning.getProperty('keyAlias', '')
+            keyPassword releaseSigning.getProperty('keyPassword', '')
+        }
+    }
     buildTypes {
         release {
+            signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
@@ -54,4 +70,24 @@ try {
     }
 } catch(Exception e) {
     logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}
+
+// Fail explicitly instead of producing an unsigned release.
+def verifyReleaseCredentials = tasks.register('verifyReleaseCredentials') {
+    doLast {
+        if (!signingFile.isFile()) {
+            throw new GradleException('Missing android/keystore.properties. Configure release signing first.')
+        }
+        ['storeFile', 'storePassword', 'keyAlias', 'keyPassword'].each { key ->
+            if (!releaseSigning.getProperty(key)?.trim()) {
+                throw new GradleException("Missing release signing property: ${key}")
+            }
+        }
+        if (!rootProject.file(releaseSigning.getProperty('storeFile')).isFile()) {
+            throw new GradleException('Release keystore file not found.')
+        }
+    }
+}
+tasks.matching { it.name == 'preReleaseBuild' || it.name == 'validateSigningRelease' }.configureEach {
+    dependsOn verifyReleaseCredentials
 }

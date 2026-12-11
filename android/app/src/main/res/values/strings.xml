@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">Pistas Cruzadas</string>
     <string name="title_activity_main">Pistas Cruzadas</string>
-    <string name="package_name">com.pistascruzadas.onlinepoc</string>
-    <string name="custom_url_scheme">com.pistascruzadas.onlinepoc</string>
+    <string name="package_name">com.pistascruzadas.app</string>
+    <string name="custom_url_scheme">com.pistascruzadas.app</string>
 </resources>

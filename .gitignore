@@ -53,3 +53,6 @@ public/version.json
 pistascruzadas.zip
 # Generated local runtime
 android/app/src/main/assets/local-engine/
+
+# Private release output
+/releases/
